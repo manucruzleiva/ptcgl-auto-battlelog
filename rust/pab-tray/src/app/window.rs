@@ -13,7 +13,7 @@ use eframe::egui::{self, Color32, CornerRadius, Frame, Margin, RichText, Sense, 
 use pab_core::daemon_monitor::TrayHealth;
 use pab_core::ladder_status::{LadderStatus, DISPUTED};
 use pab_core::log_file_name;
-use pab_core::tcgkb::{self, Account, Accounts, UploadedMatch};
+use pab_core::tcgkb::{self, Account, Accounts, Hit, MatchDetail, UploadedMatch};
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -138,7 +138,7 @@ impl Tray {
         let shared = Arc::new(Shared { snap: Mutex::new(Arc::new(self.snapshot())), ctx: Mutex::default(), close: AtomicBool::new(false), focus: AtomicBool::new(false) });
         let s = shared.clone();
         let opened = self.window(move |p| {
-            let mut view = View { page: Page::Home, filter: None, focused: false, opened: Some(Instant::now()), poster: p.clone() };
+            let mut view = View { page: Page::Home, detail: None, filter: None, focused: false, opened: Some(Instant::now()), poster: p.clone() };
             crate::ui::show_main([880.0, 600.0], [820.0, 500.0], move |ui| view.draw(ui, &s));
             p.post(Event::Run(Box::new(|t: &Tray| drop(t.win.open.borrow_mut().take()))));
         });
@@ -414,9 +414,25 @@ enum Page {
     Help,
 }
 
-/// The window thread's state: which page, which filter.
+/// A match opened from a list: tcgkb's view of it, or the log on this PC.
+struct Detail {
+    m: Match,
+    data: Arc<Mutex<Loaded>>,
+}
+
+#[derive(Clone)]
+enum Loaded {
+    Waiting,
+    Ready(Arc<MatchDetail>),
+    /// The battle log on this PC (without its seal), and why tcgkb's view is missing.
+    Local(Arc<String>, Option<String>),
+    Failed(String),
+}
+
+/// The window thread's state: which page, which filter, which match.
 struct View {
     page: Page,
+    detail: Option<Detail>,
     /// None: all results; else VICTORY or DEFEAT.
     filter: Option<&'static str>,
     focused: bool,
@@ -474,6 +490,7 @@ impl View {
             .frame(Frame::new().fill(SURFACE).inner_margin(Margin { left: 8, right: 20, top: 12, bottom: 8 }))
             .show(ui, |ui| {
                 egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| match self.page {
+                    _ if self.detail.is_some() => self.match_page(ui, &snap),
                     Page::Home => self.home(ui, &snap),
                     Page::Matches => self.matches(ui, &snap),
                     Page::Tcgkb => self.tcgkb(ui, &snap),
@@ -491,6 +508,7 @@ impl View {
             let b = egui::Button::selectable(self.page == page, RichText::new(name).size(15.0)).min_size(egui::vec2(ui.available_width(), 36.0));
             if ui.add(b).clicked() {
                 self.page = page;
+                self.detail = None;
             }
         }
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
@@ -611,7 +629,7 @@ impl View {
 
     /// The matches as a score sheet: result, decks, opponent, who went first, turns, the six Prizes
     /// taken and when. Decks, order, turns and Prizes come from tcgkb, so a match not uploaded shows dashes.
-    fn match_list<'a>(&self, ui: &mut egui::Ui, matches: impl Iterator<Item = &'a Match>, empty: &str) {
+    fn match_list<'a>(&mut self, ui: &mut egui::Ui, matches: impl Iterator<Item = &'a Match>, empty: &str) {
         let now = Local::now().naive_local();
         let mut any = false;
         // Every column fixed but Decks, which takes what is left so the date never runs into the prizes.
@@ -663,23 +681,123 @@ impl View {
                 .interact(Sense::click())
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                 .on_hover_text(match (&m.sheet, m.web.is_some(), counted) {
-                    (_, _, false) => "Conceded on the first turn: doesn't count for win rate or Elo. Click: opens it on tcgkb.app",
-                    (Some(_), true, _) => "Played on another PC: opens the match on tcgkb.app",
-                    (Some(_), false, _) => "Opens the match on tcgkb.app. Right-click: the battle log on this PC",
-                    (None, _, _) => "Opens the battle log",
+                    (_, _, false) => "Conceded on the first turn: doesn't count for win rate or Elo. Click: the match",
+                    (Some(_), true, _) => "Played on another PC. Click: the match",
+                    (Some(_), false, _) => "Click: the match. Right-click: the battle log file",
+                    (None, _, _) => "Click: the battle log (not on tcgkb yet). Right-click: the file",
                 });
             rule(ui, BORDER);
-            let local = (!m.path.as_os_str().is_empty()).then(|| m.path.clone());
-            let target = if row.secondary_clicked() { local.clone().map(Err) } else if row.clicked() { m.sheet.as_ref().map(|s| Ok(s.id.clone())).or(local.map(Err)) } else { None };
-            if let Some(t) = target {
-                self.run(move |_| match t {
-                    Ok(id) => drop(shell::open(&format!("{}/matches/{id}", tcgkb::BASE_URL))),
-                    Err(path) => drop(shell::open_text(&path)),
-                });
+            if row.clicked() {
+                self.open_match(m, ui.ctx());
+            } else if row.secondary_clicked() && !m.path.as_os_str().is_empty() {
+                let path = m.path.clone();
+                self.run(move |_| { shell::open_text(&path); });
             }
         }
         if !any {
             ui.label(RichText::new(empty).color(SECONDARY));
+        }
+    }
+
+    /// Shows a match on its own page: tcgkb's view when it has the match, else the log here.
+    fn open_match(&mut self, m: &Match, ctx: &egui::Context) {
+        let data = Arc::new(Mutex::new(Loaded::Waiting));
+        let (slot, ctx, id, path) = (data.clone(), ctx.clone(), m.sheet.as_ref().map(|s| s.id.clone()), m.path.clone());
+        self.run(move |t| {
+            let clients = t.uploads.clients.clone();
+            std::thread::spawn(move || {
+                let got = match id {
+                    Some(id) => match clients.tcgkb.get_match(&id) {
+                        Ok(d) => Loaded::Ready(Arc::new(d)),
+                        Err(e) => read_log(&path, Some(format!("tcgkb didn't send this match ({e})."))),
+                    },
+                    None => read_log(&path, Some("Not on tcgkb yet: only the battle log.".into())),
+                };
+                *lock(&slot) = got;
+                ctx.request_repaint();
+            });
+        });
+        self.detail = Some(Detail { m: m.clone(), data });
+    }
+
+    fn match_page(&mut self, ui: &mut egui::Ui, snap: &Snapshot) {
+        let Some(d) = self.detail.as_ref() else { return };
+        let m = d.m.clone();
+        let loaded = lock(&d.data).clone();
+        ui.horizontal(|ui| {
+            if ui.button("← Back").clicked() {
+                self.detail = None;
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if let Some(s) = &m.sheet {
+                    if ui.button("Open on tcgkb.app").clicked() {
+                        let url = format!("{}/matches/{}", tcgkb::BASE_URL, s.id);
+                        self.run(move |_| { shell::open(&url); });
+                    }
+                }
+                if !m.path.as_os_str().is_empty() && ui.button("Open log file").clicked() {
+                    let path = m.path.clone();
+                    self.run(move |_| { shell::open_text(&path); });
+                }
+            });
+        });
+        ui.add_space(8.0);
+        let d = match &loaded {
+            Loaded::Ready(d) => Some(d.clone()),
+            _ => None,
+        };
+        let sh = m.sheet.as_deref();
+        let (letter, color) = match m.result {
+            "VICTORY" => ("W", WIN),
+            "DEFEAT" => ("L", LOSS),
+            _ => ("–", SECONDARY),
+        };
+        let opponent = m.opponent.clone().unwrap_or_else(|| "Unknown opponent".into());
+        card(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(letter).size(30.0).strong().color(color));
+                ui.add_space(6.0);
+                ui.vertical(|ui| {
+                    let mine = d.as_ref().and_then(|d| d.player_deck.clone()).or_else(|| sh.and_then(|s| s.player_deck.clone()));
+                    let theirs = d.as_ref().and_then(|d| d.opponent_deck.clone()).or_else(|| sh.and_then(|s| s.opponent_deck.clone()));
+                    let decks = format!("{} vs {}", mine.as_deref().unwrap_or("–"), theirs.as_deref().unwrap_or("–"));
+                    ui.label(RichText::new(decks).size(18.0).strong());
+                    let mut line = vec![format!("vs {opponent}"), m.local_time.format("%-d %b %Y, %H:%M").to_string()];
+                    if let Some(d) = &d {
+                        line.extend([d.queue.clone(), d.format.clone()].into_iter().flatten().map(|x| capitalize(&x)));
+                    }
+                    ui.label(RichText::new(line.join(" · ")).color(SECONDARY));
+                });
+            });
+        });
+        match &loaded {
+            Loaded::Waiting => drop(ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(RichText::new("Reading the match from tcgkb...").color(SECONDARY));
+            })),
+            Loaded::Failed(e) => drop(ui.label(RichText::new(e).color(BAD))),
+            Loaded::Local(log, note) => {
+                if let Some(n) = note {
+                    ui.label(RichText::new(n).color(SECONDARY));
+                    ui.add_space(6.0);
+                }
+                log_card(ui, log, None, m.opponent.as_deref(), snap.streamer);
+            }
+            Loaded::Ready(d) => {
+                if let Some(s) = &d.sheet {
+                    card(ui, |ui| sheet_card(ui, s, &opponent, d.end_reason.as_deref()));
+                }
+                if let Some(seen) = d.seen.as_ref().filter(|x| !x.player.is_empty() || !x.opponent.is_empty()) {
+                    card(ui, |ui| {
+                        section(ui, "Cards seen");
+                        ui.columns(2, |c| {
+                            seen_list(&mut c[0], "Yours", &seen.player);
+                            seen_list(&mut c[1], &format!("{opponent}'s"), &seen.opponent);
+                        });
+                    });
+                }
+                log_card(ui, &d.log, d.player_name.as_deref(), d.opponent_name.as_deref().or(m.opponent.as_deref()), snap.streamer);
+            }
         }
     }
 
@@ -881,6 +999,136 @@ fn card<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
 }
 
 /// A full-width hairline under a table row.
+/// The log on this PC without its seal; Failed when it can't be read.
+fn read_log(path: &std::path::Path, note: Option<String>) -> Loaded {
+    if path.as_os_str().is_empty() {
+        return Loaded::Failed(note.unwrap_or_default() + " The battle log isn't on this PC.");
+    }
+    match std::fs::read_to_string(path) {
+        Ok(text) => {
+            let text = text.trim_start_matches('\u{feff}');
+            let body = text.split("-----BEGIN PTCGL-ABL SEAL").next().unwrap_or(text).trim_end();
+            Loaded::Local(Arc::new(body.to_string()), note)
+        }
+        Err(e) => Loaded::Failed(format!("Could not read the battle log: {e}")),
+    }
+}
+
+fn capitalize(s: &str) -> String {
+    let mut c = s.chars();
+    c.next().map_or_else(String::new, |f| f.to_uppercase().chain(c).collect())
+}
+
+/// Both sides side by side: order, mulligans, prizes, biggest hit; then how it ended.
+fn sheet_card(ui: &mut egui::Ui, s: &tcgkb::MatchSheet, opponent: &str, end: Option<&str>) {
+    section(ui, "Score sheet");
+    let counted = s.counted.unwrap_or(true);
+    let order = |first: Option<bool>| match first {
+        Some(true) => "first",
+        Some(false) => "second",
+        None => "–",
+    };
+    let hit = |h: &Option<Hit>| h.as_ref().map_or("–".to_string(), |h| format!("{} · {}, {} (turn {})", h.damage, h.pokemon, h.attack, h.turn));
+    let n = |x: Option<i64>| x.map_or("–".to_string(), |x| x.to_string());
+    egui::Grid::new("sheet").num_columns(3).spacing([24.0, 8.0]).show(ui, |ui| {
+        ui.label("");
+        ui.label(RichText::new("YOU").size(11.0).color(SECONDARY));
+        ui.label(RichText::new(opponent.to_uppercase()).size(11.0).color(SECONDARY));
+        ui.end_row();
+        ui.label(RichText::new("Went").color(SECONDARY));
+        ui.label(order(s.went_first));
+        ui.label(order(s.went_first.map(|f| !f)));
+        ui.end_row();
+        ui.label(RichText::new("Mulligans").color(SECONDARY));
+        ui.label(n(s.mulligans));
+        ui.label(n(s.opponent_mulligans));
+        ui.end_row();
+        ui.label(RichText::new("Prize cards").color(SECONDARY));
+        prizes(ui, s.prizes, counted);
+        prizes(ui, s.opponent_prizes, counted);
+        ui.end_row();
+        ui.label(RichText::new("Biggest hit").color(SECONDARY));
+        ui.label(hit(&s.max_damage));
+        ui.label(hit(&s.opponent_max_damage));
+        ui.end_row();
+    });
+    ui.add_space(8.0);
+    let mut how = vec![s.turns.map_or("– turns".into(), |t| format!("{t} turns"))];
+    if let Some(e) = end {
+        how.push(format!("ended by {}", end_reason(e)));
+    }
+    if s.sudden_death {
+        how.push("Sudden Death".into());
+    }
+    ui.label(RichText::new(how.join(" · ")).color(MUTED));
+    if !counted {
+        ui.label(RichText::new("Conceded on the first turn: doesn't count for win rate or Elo.").color(SECONDARY));
+    }
+}
+
+fn end_reason(r: &str) -> &str {
+    match r {
+        "prizes" => "Prize cards",
+        "concede" => "concede",
+        "afk" => "AFK",
+        "timeout" => "timeout",
+        "no-pokemon" => "no Pokémon left in play",
+        "deck-out" => "deck out",
+        other => other,
+    }
+}
+
+fn seen_list(ui: &mut egui::Ui, title: &str, cards: &[tcgkb::SeenCard]) {
+    ui.label(RichText::new(title).strong());
+    if cards.is_empty() {
+        ui.label(RichText::new("None seen.").color(SECONDARY));
+    }
+    for c in cards {
+        ui.horizontal(|ui| {
+            let count = if c.played > 0 { format!("{}×", c.played) } else { "seen".into() };
+            ui.add_sized([40.0, 18.0], egui::Label::new(RichText::new(count).color(if c.played > 0 { ACCENT } else { SECONDARY })));
+            ui.add(egui::Label::new(&c.name).truncate());
+        });
+    }
+}
+
+/// The opening-hand player that isn't `opponent`: the log's name for this PC's player.
+fn me_in_log<'a>(log: &'a str, opponent: Option<&str>) -> Option<&'a str> {
+    log.lines().filter_map(|l| l.trim_end().strip_suffix(" cards for the opening hand.")?.rsplit_once(" drew ").map(|(n, _)| n)).find(|n| Some(*n) != opponent)
+}
+
+/// The log in one label, coloured: turns in the accent, the player's lines blue, the rival's orange.
+/// Streamer mode writes "You" for the player's name.
+fn log_card(ui: &mut egui::Ui, log: &str, me: Option<&str>, opponent: Option<&str>, streamer: bool) {
+    let me = me.filter(|n| log.contains(*n)).or_else(|| me_in_log(log, opponent));
+    card(ui, |ui| {
+        section(ui, "Battle log");
+        let mut job = egui::text::LayoutJob::default();
+        let font = egui::FontId::monospace(12.5);
+        for line in log.lines() {
+            let t = line.trim_start();
+            let color = if t.ends_with("'s Turn") || t.starts_with("Turn #") {
+                ACCENT
+            } else if t.starts_with('•') || t.starts_with("- ") {
+                SECONDARY
+            } else if me.is_some_and(|n| t.starts_with(n)) {
+                WIN
+            } else if opponent.is_some_and(|n| t.starts_with(n)) {
+                LOSS
+            } else {
+                MUTED
+            };
+            let text = match me {
+                Some(n) if streamer => line.replace(n, "You"),
+                _ => line.to_string(),
+            };
+            job.append(&(text + "\n"), 0.0, egui::TextFormat { font_id: font.clone(), color, ..Default::default() });
+        }
+        job.wrap.max_width = ui.available_width();
+        ui.add(egui::Label::new(job).selectable(true));
+    });
+}
+
 fn rule(ui: &mut egui::Ui, color: Color32) {
     let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 1.0), Sense::hover());
     ui.painter().hline(rect.x_range(), rect.center().y, Stroke::new(1.0, color));
@@ -1023,6 +1271,19 @@ mod tests {
 
     fn at(s: &str) -> NaiveDateTime {
         NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M").unwrap()
+    }
+
+    #[test]
+    fn match_view_finds_the_player_and_drops_the_seal() {
+        let log = "Setup\nAsh drew 7 cards for the opening hand.\nMisty drew 7 cards for the opening hand.\n";
+        assert_eq!(me_in_log(log, Some("Misty")), Some("Ash"));
+        assert_eq!(me_in_log(log, Some("Ash")), Some("Misty"));
+        let dir = tempfile::tempdir().unwrap();
+        let f = dir.path().join("log.txt");
+        std::fs::write(&f, "\u{feff}Setup\nTurn # 1\n\n-----BEGIN PTCGL-ABL SEAL-----\nxyz").unwrap();
+        assert!(matches!(read_log(&f, None), Loaded::Local(t, None) if *t == "Setup\nTurn # 1"));
+        assert!(matches!(read_log(std::path::Path::new(""), Some("x".into())), Loaded::Failed(_)));
+        assert_eq!(end_reason("no-pokemon"), "no Pokémon left in play");
     }
 
     #[test]

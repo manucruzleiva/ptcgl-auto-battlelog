@@ -28,7 +28,7 @@ const REFRESH_MARGIN: TimeDelta = TimeDelta::minutes(1);
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Request {
     pub method: &'static str,
-    pub path: &'static str,
+    pub path: String,
     /// The access token for "Authorization: Bearer".
     pub bearer: Option<String>,
     pub content_type: Option<&'static str>,
@@ -149,6 +149,69 @@ pub struct UploadedMatch {
     pub mulligans: Option<i64>,
     /// False for a concede within the first turn: listed, but not in the win rate or Elo.
     pub counted: Option<bool>,
+}
+
+/// GET /api/ptcgl/matches/<id>: one match as tcgkb read it, from the uploader's seat.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct MatchDetail {
+    pub id: String,
+    pub player_name: Option<String>,
+    pub opponent_name: Option<String>,
+    pub result: String,
+    pub player_deck: Option<String>,
+    pub opponent_deck: Option<String>,
+    /// "ranked", "casual", "friend"... and "standard", "expanded"; None when the seal doesn't say.
+    pub queue: Option<String>,
+    pub format: Option<String>,
+    pub started_utc: String,
+    pub end_reason: Option<String>,
+    /// The log text without its seal.
+    pub log: String,
+    /// None from a tcgkb older than these fields.
+    pub sheet: Option<MatchSheet>,
+    pub seen: Option<SeenCards>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct MatchSheet {
+    pub went_first: Option<bool>,
+    pub turns: Option<i64>,
+    pub prizes: Option<i64>,
+    pub opponent_prizes: Option<i64>,
+    pub mulligans: Option<i64>,
+    pub opponent_mulligans: Option<i64>,
+    pub max_damage: Option<Hit>,
+    pub opponent_max_damage: Option<Hit>,
+    pub sudden_death: bool,
+    pub counted: Option<bool>,
+}
+
+/// A side's biggest attack.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Hit {
+    pub damage: i64,
+    pub pokemon: String,
+    pub attack: String,
+    pub target: Option<String>,
+    pub turn: i64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct SeenCards {
+    pub player: Vec<SeenCard>,
+    pub opponent: Vec<SeenCard>,
+}
+
+/// A card a side showed; `played` = times played, attached or evolved into (0: only seen).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct SeenCard {
+    pub name: String,
+    pub played: i64,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
@@ -290,7 +353,7 @@ impl<'a> TcgkbApi<'a> {
 
     /// The connected tcgkb user and the PTCGL accounts they own (malformed hashes dropped).
     pub fn get_accounts(&self, access_token: &str) -> Result<Accounts> {
-        let r = self.send(Request { method: "GET", path: "/api/ptcgl/accounts", bearer: Some(access_token.into()), ..Default::default() })?;
+        let r = self.send(Request { method: "GET", path: "/api/ptcgl/accounts".into(), bearer: Some(access_token.into()), ..Default::default() })?;
         let mut a: Accounts = ok(&r)?;
         if a.user.is_none() {
             return Err(TcgkbError::bad_response("no user"));
@@ -299,13 +362,22 @@ impl<'a> TcgkbApi<'a> {
         Ok(a)
     }
 
+    /// One uploaded match for the window's match view: score sheet, cards seen and the log.
+    pub fn get_match(&self, access_token: &str, id: &str) -> Result<MatchDetail> {
+        if id.len() != 24 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(TcgkbError::bad_response("not a match id"));
+        }
+        let r = self.send(Request { method: "GET", path: format!("/api/ptcgl/matches/{id}"), bearer: Some(access_token.into()), ..Default::default() })?;
+        ok(&r)
+    }
+
     /// Uploads one sealed battle log. tcgkb checks the seal; a log it already has is accepted again.
     pub fn upload_log(&self, access_token: &str, log: &ClaimEvidence) -> Result<UploadResponse> {
         assert!(!log.log.is_empty(), "a battle log is required");
         let body = crate::net_json::to_string(log);
         let r = self.send(Request {
             method: "POST",
-            path: "/api/ptcgl/logs",
+            path: "/api/ptcgl/logs".into(),
             bearer: Some(access_token.into()),
             content_type: Some("application/json"),
             body: Some(body),
@@ -315,7 +387,7 @@ impl<'a> TcgkbApi<'a> {
 
     fn post_form(&self, path: &'static str, fields: &[(&str, &str)]) -> Result<Response> {
         let body = fields.iter().map(|(k, v)| format!("{}={}", escape_data(k), escape_data(v))).collect::<Vec<_>>().join("&");
-        self.send(Request { method: "POST", path, content_type: Some("application/x-www-form-urlencoded"), body: Some(body), bearer: None })
+        self.send(Request { method: "POST", path: path.into(), content_type: Some("application/x-www-form-urlencoded"), body: Some(body), bearer: None })
     }
 
     fn send(&self, request: Request) -> Result<Response> {
@@ -408,6 +480,10 @@ impl<'a> TcgkbConnection<'a> {
 
     pub fn get_accounts(&self) -> Result<Accounts> {
         self.call(|api, access| api.get_accounts(access))
+    }
+
+    pub fn get_match(&self, id: &str) -> Result<MatchDetail> {
+        self.call(|api, access| api.get_match(access, id))
     }
 
     pub fn upload_log(&self, log: &ClaimEvidence) -> Result<UploadResponse> {
