@@ -21,7 +21,7 @@ fn decode(png_bytes: &[u8]) -> Option<ColorImage> {
     let buf = &buf[..info.buffer_size()];
     let rgba: Vec<u8> = match info.color_type {
         png::ColorType::Rgba => buf.to_vec(),
-        png::ColorType::GrayscaleAlpha => buf.chunks_exact(2).flat_map(|p| [p[0], p[0], p[0], p[1]]).collect(),
+        png::ColorType::GrayscaleAlpha => buf.as_chunks::<2>().0.iter().flat_map(|&[g, a]| [g, g, g, a]).collect(),
         _ => return None,
     };
     Some(ColorImage::from_rgba_unmultiplied([info.width as usize, info.height as usize], &rgba))
