@@ -9,6 +9,8 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-02
+
 ### Changed
 
 - Everything is named TCGKB Client now: the exe is `TCGKB-Client.exe`, the portable download
