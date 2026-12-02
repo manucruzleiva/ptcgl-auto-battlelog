@@ -237,75 +237,84 @@ try {
     finally { $stream.Dispose() }
     Write-Host 'lib\BepInEx.dll, lib\0Harmony.dll ready'
 
-    # --------------------------------------------------------------------------------- tests
-
-    Write-Step 'Plugin core tests (tests\CoreTests), writing sample sealed logs'
-    $samples = P $work 'seal-samples'
-    New-Item -ItemType Directory -Path $samples | Out-Null
-    $env:PTCGL_SEAL_SAMPLES = $samples
-    try { Invoke-Tool $Dotnet @('run', '--project', (P $Root 'tests' 'CoreTests'), '-c', 'Release') | Out-Null }
-    finally { Remove-Item Env:PTCGL_SEAL_SAMPLES -ErrorAction SilentlyContinue }
-    if (-not (Get-ChildItem -LiteralPath $samples -File | Where-Object { $_.Extension -eq '.txt' })) {
-        throw 'tests\CoreTests wrote no sample logs into PTCGL_SEAL_SAMPLES'
+    # PAB_SIGNED_EXE: release.yml's second run, after SignPath signed the exe the first run built.
+    # Tests and build already passed, so only dist\ is repackaged around the signed exe (the hashes
+    # in update.json and SHA256SUMS.txt must be the signed file's, or the updater rejects it).
+    if ($env:PAB_SIGNED_EXE) {
+        $exe = $env:PAB_SIGNED_EXE
+        if (-not (Test-Path -LiteralPath $exe)) { throw "PAB_SIGNED_EXE: $exe not found" }
     }
+    else {
+        # --------------------------------------------------------------------------------- tests
 
-    if ($script:Python) {
-        $verifier = P $Root 'tools' 'verify_log.py'
-        Write-Step 'Seal cross-check: tools\verify_log.py on the plugin''s sample logs'
-        Invoke-Python @($verifier, '--self-test') | Out-Null
-        Invoke-Python @($verifier, '--chain', $samples) | Out-Null
-
-        Write-Step 'Seal cross-check: tampered copies must be rejected'
-        foreach ($kind in @('footer', 'sidecar')) {
-            $tampered = P $work "tampered-$kind"
-            Copy-Item -LiteralPath $samples -Destination $tampered -Recurse
-            $victim = Set-Tampered $tampered $kind
-            if (-not $victim) { throw "No $kind-sealed sample log to tamper with" }
-            $old = $ErrorActionPreference
-            $ErrorActionPreference = 'Continue'
-            try {
-                $out = & $script:Python.Exe @($script:Python.Args + @('-I', '-X', 'utf8', $verifier, '--chain', $tampered)) 2>&1 | ForEach-Object { "$_" }
-                $code = $LASTEXITCODE
-            }
-            finally { $ErrorActionPreference = $old }
-            # Exit code 1 and a proper report (a crash would also exit 1).
-            $report = ($out -join "`n")
-            if ($code -ne 1 -or $report -notmatch '(?m)^INVALID ' -or $report -notmatch '(?m)^SUMMARY .*NOT VALID') {
-                $out | Out-Host
-                throw "tools\verify_log.py did not reject a tampered $kind seal ($victim): exit code $code, expected 1"
-            }
-            Write-Host "tampered $kind log rejected as expected: $victim"
+        Write-Step 'Plugin core tests (tests\CoreTests), writing sample sealed logs'
+        $samples = P $work 'seal-samples'
+        New-Item -ItemType Directory -Path $samples | Out-Null
+        $env:PTCGL_SEAL_SAMPLES = $samples
+        try { Invoke-Tool $Dotnet @('run', '--project', (P $Root 'tests' 'CoreTests'), '-c', 'Release') | Out-Null }
+        finally { Remove-Item Env:PTCGL_SEAL_SAMPLES -ErrorAction SilentlyContinue }
+        if (-not (Get-ChildItem -LiteralPath $samples -File | Where-Object { $_.Extension -eq '.txt' })) {
+            throw 'tests\CoreTests wrote no sample logs into PTCGL_SEAL_SAMPLES'
         }
 
-        Write-Step 'Quick-setup guides: docs\quick-setup\steps.json'
-        Invoke-Python @((P $Root 'tools' 'quick-setup' 'check.py'), $Root) | Out-Null
-    }
+        if ($script:Python) {
+            $verifier = P $Root 'tools' 'verify_log.py'
+            Write-Step 'Seal cross-check: tools\verify_log.py on the plugin''s sample logs'
+            Invoke-Python @($verifier, '--self-test') | Out-Null
+            Invoke-Python @($verifier, '--chain', $samples) | Out-Null
 
-    Write-Step 'Tray logic tests (tests\TrayTests)'
-    Invoke-Tool $Dotnet @('run', '--project', (P $Root 'tests' 'TrayTests'), '-c', 'Release',
-        "--property:Version=$Version", "--property:RepoOwner=$owner", "--property:RepoName=$repo") | Out-Null
+            Write-Step 'Seal cross-check: tampered copies must be rejected'
+            foreach ($kind in @('footer', 'sidecar')) {
+                $tampered = P $work "tampered-$kind"
+                Copy-Item -LiteralPath $samples -Destination $tampered -Recurse
+                $victim = Set-Tampered $tampered $kind
+                if (-not $victim) { throw "No $kind-sealed sample log to tamper with" }
+                $old = $ErrorActionPreference
+                $ErrorActionPreference = 'Continue'
+                try {
+                    $out = & $script:Python.Exe @($script:Python.Args + @('-I', '-X', 'utf8', $verifier, '--chain', $tampered)) 2>&1 | ForEach-Object { "$_" }
+                    $code = $LASTEXITCODE
+                }
+                finally { $ErrorActionPreference = $old }
+                # Exit code 1 and a proper report (a crash would also exit 1).
+                $report = ($out -join "`n")
+                if ($code -ne 1 -or $report -notmatch '(?m)^INVALID ' -or $report -notmatch '(?m)^SUMMARY .*NOT VALID') {
+                    $out | Out-Host
+                    throw "tools\verify_log.py did not reject a tampered $kind seal ($victim): exit code $code, expected 1"
+                }
+                Write-Host "tampered $kind log rejected as expected: $victim"
+            }
 
-    # --------------------------------------------------------------------------------- build
+            Write-Step 'Quick-setup guides: docs\quick-setup\steps.json'
+            Invoke-Python @((P $Root 'tools' 'quick-setup' 'check.py'), $Root) | Out-Null
+        }
 
-    Write-Step "Building $ExeName v$Version (plugin embedded)"
-    Invoke-Tool $Dotnet @('build', (P $Root 'src' 'Tray' 'PtcglAutoBattleLog.Tray.csproj'), '-c', 'Release', '-nologo',
-        "-p:Version=$Version", "-p:RepoOwner=$owner", "-p:RepoName=$repo") | Out-Null
-    $exe = P $Root 'src' 'Tray' 'bin' 'Release' $ExeName
-    if (-not (Test-Path -LiteralPath $exe)) { throw "$exe was not produced" }
-    # The BepInEx zip is embedded, so a smaller exe means the payload is missing.
-    if ((Get-Item -LiteralPath $exe).Length -le (Get-Item -LiteralPath $zipPath).Length) { throw "$exe is too small to contain its payload" }
+        Write-Step 'Tray logic tests (tests\TrayTests)'
+        Invoke-Tool $Dotnet @('run', '--project', (P $Root 'tests' 'TrayTests'), '-c', 'Release',
+            "--property:Version=$Version", "--property:RepoOwner=$owner", "--property:RepoName=$repo") | Out-Null
 
-    if ($env:PAB_TRAY -eq 'rust') {
-        # The Rust tray (rust/) ships instead, with the plugin just built and the same BepInEx zip.
-        Write-Step "Building the Rust tray $ExeName v$Version"
-        $env:PAB_REQUIRE_PAYLOAD = '1'
-        $env:PAB_VERSION = $Version
-        $env:PAB_REPO_OWNER = $owner
-        $env:PAB_REPO_NAME = $repo
-        $env:PAB_BEPINEX_ZIP = $zipPath
-        Invoke-Tool 'cargo' @('build', '--release', '--locked', '--manifest-path', (P $Root 'rust' 'Cargo.toml')) | Out-Null
-        $exe = P $Root 'rust' 'target' 'release' $ExeName
+        # --------------------------------------------------------------------------------- build
+
+        Write-Step "Building $ExeName v$Version (plugin embedded)"
+        Invoke-Tool $Dotnet @('build', (P $Root 'src' 'Tray' 'PtcglAutoBattleLog.Tray.csproj'), '-c', 'Release', '-nologo',
+            "-p:Version=$Version", "-p:RepoOwner=$owner", "-p:RepoName=$repo") | Out-Null
+        $exe = P $Root 'src' 'Tray' 'bin' 'Release' $ExeName
+        if (-not (Test-Path -LiteralPath $exe)) { throw "$exe was not produced" }
+        # The BepInEx zip is embedded, so a smaller exe means the payload is missing.
         if ((Get-Item -LiteralPath $exe).Length -le (Get-Item -LiteralPath $zipPath).Length) { throw "$exe is too small to contain its payload" }
+
+        if ($env:PAB_TRAY -eq 'rust') {
+            # The Rust tray (rust/) ships instead, with the plugin just built and the same BepInEx zip.
+            Write-Step "Building the Rust tray $ExeName v$Version"
+            $env:PAB_REQUIRE_PAYLOAD = '1'
+            $env:PAB_VERSION = $Version
+            $env:PAB_REPO_OWNER = $owner
+            $env:PAB_REPO_NAME = $repo
+            $env:PAB_BEPINEX_ZIP = $zipPath
+            Invoke-Tool 'cargo' @('build', '--release', '--locked', '--manifest-path', (P $Root 'rust' 'Cargo.toml')) | Out-Null
+            $exe = P $Root 'rust' 'target' 'release' $ExeName
+            if ((Get-Item -LiteralPath $exe).Length -le (Get-Item -LiteralPath $zipPath).Length) { throw "$exe is too small to contain its payload" }
+        }
     }
 
     # --------------------------------------------------------------------------------- package

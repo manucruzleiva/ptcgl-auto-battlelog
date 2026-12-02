@@ -72,6 +72,9 @@
 Requirements: Windows 10 (version 1903 or later) or Windows 11, 64-bit, with Pokémon TCG Live
 installed. Nothing else: the app uses .NET Framework 4.8, which those Windows versions include.
 
+Code signing: free code signing provided by [SignPath.io](https://about.signpath.io/), certificate
+by [SignPath Foundation](https://signpath.org/); see the [code signing policy](docs/CODE-SIGNING.md).
+
 Step-by-step guides with pictures, also for connecting [tcgkb](docs/quick-setup/tcgkb.md) or
 [Pokematch](docs/quick-setup/pokematch.md), are in [docs/quick-setup](docs/quick-setup/README.md).
 
