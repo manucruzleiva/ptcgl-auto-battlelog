@@ -53,6 +53,8 @@ static partial class Program
         Check(new[] { "Enhanced Hammer", "Gwynn", "Bronzor", "Bronzong", "Night Stretcher", "Dudunsparce", "Lillie's Determination" }
                   .All(n => Played(n) == -1), "none of the player's cards");
         Check(cards[0].Name == "Froakie", "most played first");
+        Check(RivalCards.ToText("Ri\tval", cards.Take(2).ToList()) == "Ri val\n2\tFroakie\n1\tBasic Water Energy\n",
+              "client file: rival, then count TAB name per card, tabs in names cleaned");
         Check(RivalCards.Parse(null, "Rival").Count == 0 && RivalCards.Parse(RivalLog, null).Count == 0, "no log or no rival: empty");
     }
 }
