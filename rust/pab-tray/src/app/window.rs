@@ -208,7 +208,7 @@ impl Tray {
         let auto = crate::uploads::tcgkb_auto(s);
         let mut home: Vec<Item> = p.consent.into_iter().chain(p.choose_game).collect();
         let primary = item_id(&p.open_logs);
-        home.extend([p.open_logs, p.open_last]);
+        home.extend([p.open_logs, p.open_last, p.pause]);
         let tcgkb = p.accounts;
         let settings = p.settings;
         let update = p.update.as_ref().map(|u| match u {

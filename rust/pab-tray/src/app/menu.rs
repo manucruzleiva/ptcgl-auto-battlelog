@@ -23,6 +23,7 @@ const SPONSORS_URL: &str = "https://github.com/sponsors/manucruzleiva";
 pub(super) enum Action {
     OpenLogs,
     OpenLast,
+    TogglePause,
     ChooseGameFolder,
     InstallUpdate,
     WhatsNew,
@@ -83,6 +84,8 @@ pub(super) struct Parts {
     pub choose_game: Option<Item>,
     pub open_logs: Item,
     pub open_last: Item,
+    /// "Pause saving matches" or "Resume saving matches".
+    pub pause: Item,
     /// Under the status: last saved, where settings are kept.
     pub lines: Vec<String>,
     pub update: Option<Item>,
@@ -113,6 +116,7 @@ impl Tray {
             Item::Action { id: b.id(Action::ShowWindow), text: "Status and settings...".into(), checked: false, enabled: true, default: true },
             p.open_logs,
             p.open_last,
+            p.pause,
         ]);
         items.extend(p.update);
         items.push(Item::Separator);
@@ -138,6 +142,10 @@ impl Tray {
         let game = s.game();
         let consent = (!s.consent()).then(|| Item::bold(b.id(Action::Consent), "Review the disclaimer..."));
         let mut lines = Vec::new();
+        let paused = paused_flag(s).exists();
+        if paused {
+            lines.push("Saving is paused: matches you play now are not saved or uploaded.".into());
+        }
         if let Some((_, label)) = self.last_saved.borrow().as_ref() {
             lines.push(format!("Last saved: {label}"));
         }
@@ -148,6 +156,7 @@ impl Tray {
         let has_last = self.find_last_log().is_some();
         let open_logs = b.item("Open logs folder", Action::OpenLogs);
         let open_last = b.enabled("Open last log", has_last, Action::OpenLast);
+        let pause = b.item(if paused { "Resume saving matches" } else { "Pause saving matches" }, Action::TogglePause);
         let update = self.updates.as_ref().and_then(|u| u.available()).map(|m| Item::Sub {
             text: format!("Update v{} available", m.version),
             items: vec![b.item("Install now", Action::InstallUpdate), b.item("What's new", Action::WhatsNew), b.item("Skip this version", Action::SkipUpdate)],
@@ -213,13 +222,21 @@ impl Tray {
             Item::Separator,
             b.item(if s.portable() { "Remove mod from game..." } else { "Uninstall..." }, Action::Uninstall),
         ];
-        Parts { consent, choose_game, open_logs, open_last, lines, update, accounts, settings, updates, help }
+        Parts { consent, choose_game, open_logs, open_last, pause, lines, update, accounts, settings, updates, help }
     }
 
 
     pub(super) fn run(&self, a: Action) {
         let s = &self.session;
         match a {
+            Action::TogglePause => {
+                let flag = paused_flag(s);
+                let done = if flag.exists() { std::fs::remove_file(&flag) } else { std::fs::write(&flag, b"") };
+                match done {
+                    Ok(()) => log::info(if flag.exists() { "Saving paused." } else { "Saving resumed." }),
+                    Err(e) => log::error("Could not pause or resume saving", e),
+                }
+            }
             Action::OpenLogs => self.open_folder(&game_setup::ensure_logs_folder(s)),
             Action::OpenLast => match self.find_last_log() {
                 Some(p) => {
@@ -575,6 +592,11 @@ impl Tray {
 }
 
 /// The battle logs (by file name) directly in `folder`.
+/// While this file exists the plugin saves no battle log (PluginConfig.PausedFileName).
+fn paused_flag(s: &crate::session::Session) -> PathBuf {
+    s.paths().local_root.join("paused")
+}
+
 fn battle_logs(folder: &Path) -> Vec<PathBuf> {
     let Ok(entries) = std::fs::read_dir(folder) else { return Vec::new() };
     entries

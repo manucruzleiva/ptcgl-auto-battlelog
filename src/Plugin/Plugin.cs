@@ -151,6 +151,11 @@ namespace PtcglAutoBattleLog
             _startedAt = Time.unscaledTime;
 
             _status = CreateStatusWriter(folder);
+            if (_status != null)
+            {
+                var paused = Path.Combine(Path.GetDirectoryName(_status.Path), PluginConfig.PausedFileName);
+                _watcher.Paused = () => File.Exists(paused);
+            }
             var identity = _store.Sealer?.Identity;
             if (_status != null || identity != null)
             {
