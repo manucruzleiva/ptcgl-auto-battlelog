@@ -11,6 +11,8 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ### Added
 
+- **Check for updates** button, always visible at the bottom of the status window's menu: it
+  looks for a new version right away instead of waiting for the next check (every 6 hours).
 - The match list is a score sheet: decks, who went first, turns and the six Prize cards taken
   for every match uploaded to tcgkb. A click opens the match on tcgkb.app; a right-click opens
   the battle log on this PC. A match that ended before anyone attacked is struck out: it doesn't
@@ -18,6 +20,10 @@ The section of a version becomes the top of its GitHub release notes, so add one
 - **Streamer mode** (Settings): hides your tcgkb name and PTCGL account names in the window.
 - Each setting explains what it does under its switch.
 - Help > **Report a bug on Discord**.
+
+### Changed
+
+- The app icon is now the tcgkb logo (exe, tray, windows and Start menu).
 
 ## [2.1.0] - 2026-12-02
 
