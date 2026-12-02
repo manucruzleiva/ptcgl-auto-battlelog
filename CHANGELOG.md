@@ -18,6 +18,8 @@ The section of a version becomes the top of its GitHub release notes, so add one
   connection stay where they were. Each release still carries `PtcglAutoBattleLog.exe` (the same
   file) for older versions to update from.
 
+## [2.2.0] - 2026-12-02
+
 ### Added
 
 - Help: **Join the Discord** and **Donate (GitHub Sponsors)**.
