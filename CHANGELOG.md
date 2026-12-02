@@ -9,6 +9,11 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+### Fixed
+
+- On the Matches page the date ran into the Prize cards: it now has its own column, and the
+  Decks column takes the width that is left.
+
 ### Changed
 
 - A struck-out match is now one someone conceded on the first turn (tcgkb's new rule); the

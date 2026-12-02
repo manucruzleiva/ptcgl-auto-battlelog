@@ -563,12 +563,14 @@ impl View {
     fn match_list<'a>(&self, ui: &mut egui::Ui, matches: impl Iterator<Item = &'a Match>, empty: &str) {
         let now = Local::now().naive_local();
         let mut any = false;
-        const W: [f32; 6] = [22.0, 230.0, 150.0, 52.0, 28.0, 74.0];
+        // Every column fixed but Decks, which takes what is left so the date never runs into the prizes.
+        let mut w: [f32; 7] = [22.0, 0.0, 140.0, 52.0, 28.0, 74.0, 84.0];
+        w[1] = (ui.available_width() - w.iter().sum::<f32>() - ui.spacing().item_spacing.x * 6.0).max(80.0);
         let cell = |ui: &mut egui::Ui, w: f32, t: RichText| drop(ui.add_sized([w, 20.0], egui::Label::new(t).selectable(false).truncate()));
         for m in matches {
             if !any {
                 ui.horizontal(|ui| {
-                    for (w, h) in W.iter().zip(["", "Decks", "Opponent", "Order", "T", "Prizes"]) {
+                    for (w, h) in w.iter().zip(["", "Decks", "Opponent", "Order", "T", "Prizes", "Played"]) {
                         cell(ui, *w, RichText::new(h.to_uppercase()).size(11.0).color(SECONDARY));
                     }
                 });
@@ -586,29 +588,25 @@ impl View {
             let row = ui
                 .horizontal(|ui| {
                     ui.set_min_height(28.0);
-                    cell(ui, W[0], RichText::new(letter).size(17.0).strong().color(dim(color)));
+                    cell(ui, w[0], RichText::new(letter).size(17.0).strong().color(dim(color)));
                     let decks = match sh.map(|s| (s.player_deck.as_deref(), s.opponent_deck.as_deref())) {
                         Some((Some(a), Some(b))) => format!("{a} vs {b}"),
                         Some((Some(a), None)) => a.to_string(),
                         _ => "–".into(),
                     };
-                    cell(ui, W[1], RichText::new(decks).color(dim(MUTED)));
+                    cell(ui, w[1], RichText::new(decks).color(dim(MUTED)));
                     let opp = RichText::new(m.opponent.as_deref().unwrap_or("Unknown opponent")).color(dim(TEXT));
-                    cell(ui, W[2], if counted { opp } else { opp.strikethrough() });
+                    cell(ui, w[2], if counted { opp } else { opp.strikethrough() });
                     let order = match sh.and_then(|s| s.went_first) {
                         Some(true) => "first",
                         Some(false) => "second",
                         None => "–",
                     };
-                    cell(ui, W[3], RichText::new(order).color(dim(SECONDARY)));
-                    cell(ui, W[4], RichText::new(sh.and_then(|s| s.turns).map_or("–".into(), |t| t.to_string())).strong().color(dim(TEXT)));
+                    cell(ui, w[3], RichText::new(order).color(dim(SECONDARY)));
+                    cell(ui, w[4], RichText::new(sh.and_then(|s| s.turns).map_or("–".into(), |t| t.to_string())).strong().color(dim(TEXT)));
                     prizes(ui, sh.and_then(|s| s.prizes), counted);
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.add(egui::Label::new(RichText::new(when(m.local_time, now)).color(SECONDARY)).selectable(false));
-                        if m.web.is_some() {
-                            ui.add(egui::Label::new(RichText::new("other PC").small().color(SECONDARY)).selectable(false));
-                        }
-                    });
+                    // "other PC" is in the row's tooltip; the column has room for the date only.
+                    cell(ui, w[6], RichText::new(when(m.local_time, now)).color(SECONDARY));
                 })
                 .response
                 .interact(Sense::click())
