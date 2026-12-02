@@ -139,6 +139,16 @@ pub struct UploadedMatch {
     /// VICTORY, DEFEAT or NO-RESULT.
     pub result: String,
     pub opponent_name: Option<String>,
+    /// What tcgkb read from the log (None from a tcgkb older than these fields, or when it couldn't tell).
+    pub player_deck: Option<String>,
+    pub opponent_deck: Option<String>,
+    pub went_first: Option<bool>,
+    pub turns: Option<i64>,
+    /// Prize cards this player took (0-6).
+    pub prizes: Option<i64>,
+    pub mulligans: Option<i64>,
+    /// False for a concede before anyone attacked: listed, but not in the win rate or Elo.
+    pub counted: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]

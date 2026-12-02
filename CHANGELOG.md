@@ -9,6 +9,16 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+### Added
+
+- The match list is a score sheet: decks, who went first, turns and the six Prize cards taken
+  for every match uploaded to tcgkb. A click opens the match on tcgkb.app; a right-click opens
+  the battle log on this PC. A match that ended before anyone attacked is struck out: it doesn't
+  count for win rate or Elo on tcgkb.
+- **Streamer mode** (Settings): hides your tcgkb name and PTCGL account names in the window.
+- Each setting explains what it does under its switch.
+- Help > **Report a bug on Discord**.
+
 ## [2.1.0] - 2026-12-02
 
 ### Added

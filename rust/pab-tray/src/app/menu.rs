@@ -15,6 +15,9 @@ use pab_core::settings::{BETA_CHANNEL, STABLE_CHANNEL};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+/// The tcgkb mods' Discord, where bugs are reported (the site links the same server).
+pub(super) const DISCORD_URL: &str = "https://discord.gg/SwcwXcCN4k";
+
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Action {
     OpenLogs,
@@ -24,6 +27,8 @@ pub(super) enum Action {
     WhatsNew,
     SkipUpdate,
     ToggleNotify,
+    ToggleStreamer,
+    ReportBug,
     ToggleStartWithWindows,
     ChangeLogsFolder,
     ResetLogsFolder,
@@ -158,6 +163,7 @@ impl Tray {
         let mut settings = vec![
             b.check("Notify when a log is saved", s.read(|x| x.notify_on_save), Action::ToggleNotify),
             b.check("Start with Windows", registry::is_start_with_windows(&s.paths().installed_exe), Action::ToggleStartWithWindows),
+            b.check("Streamer mode", s.read(|x| x.streamer_mode), Action::ToggleStreamer),
             Item::Separator,
             Item::label(format!("Logs: {}", crate::clip(&shell::friendly(&folder), 80))),
             b.enabled("Change logs folder...", game.is_some(), Action::ChangeLogsFolder),
@@ -205,6 +211,7 @@ impl Tray {
             },
             b.enabled("Repair now", game.is_some(), Action::Repair),
             Item::Separator,
+            b.item("Report a bug on Discord", Action::ReportBug),
             b.item("Project page", Action::ProjectPage),
             b.item("View disclaimer", Action::ViewDisclaimer),
             b.item("Licenses", Action::Licenses),
@@ -241,6 +248,10 @@ impl Tray {
                 }
             }
             Action::ToggleNotify => s.update(|x| x.notify_on_save = !x.notify_on_save),
+            Action::ToggleStreamer => s.update(|x| x.streamer_mode = !x.streamer_mode),
+            Action::ReportBug => {
+                shell::open(DISCORD_URL);
+            }
             Action::ToggleStartWithWindows => {
                 let exe = s.paths().installed_exe;
                 let enable = !registry::is_start_with_windows(&exe);

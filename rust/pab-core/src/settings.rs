@@ -29,6 +29,9 @@ pub struct Settings {
     pub update_channel: Option<String>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub tcgkb_sign_in_offered: bool,
+    /// Hide the player's own names (tcgkb user, PTCGL accounts) in the window, for streaming it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub streamer_mode: bool,
 }
 
 impl Default for Settings {
@@ -44,6 +47,7 @@ impl Default for Settings {
             tcgkb_auto_upload: None,
             update_channel: Some(STABLE_CHANNEL.into()),
             tcgkb_sign_in_offered: false,
+            streamer_mode: false,
         }
     }
 }
