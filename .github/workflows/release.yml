@@ -42,6 +42,8 @@ jobs:
     name: Build the Rust tray (windows)
     runs-on: windows-latest
     timeout-minutes: 30
+    outputs:
+      signed: ${{ steps.signed.outputs.signed == 'true' }}
     env:
       TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
     steps:
@@ -68,6 +70,50 @@ jobs:
         run: |
           $env:VERSION = $env:TAG -replace '^v', ''
           .\build.ps1
+
+      # Code signing through SignPath Foundation (docs/CODE-SIGNING.md), on once the repository has
+      # the SIGNPATH_ORGANIZATION_ID variable and the SIGNPATH_API_TOKEN secret. Without them the
+      # release ships unsigned, as before.
+      - name: Upload the unsigned exe for signing
+        id: unsigned
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-exe
+          path: dist/PtcglAutoBattleLog.exe
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Sign the exe (SignPath)
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'ptcgl-auto-battlelog' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      # The zip, update.json and SHA256SUMS.txt are rebuilt around the signed exe (its hash changed).
+      - name: Repackage with the signed exe
+        id: signed
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: powershell
+        env:
+          PAB_TRAY: rust
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          $signed = Resolve-Path 'signed\PtcglAutoBattleLog.exe'
+          $sig = Get-AuthenticodeSignature -LiteralPath $signed
+          if ($sig.Status -ne 'Valid') { throw "SignPath returned an exe whose signature is $($sig.Status): $($sig.StatusMessage)" }
+          Write-Host "Signed by $($sig.SignerCertificate.Subject)"
+          $env:VERSION = $env:TAG -replace '^v', ''
+          $env:PAB_SIGNED_EXE = $signed.Path
+          .\build.ps1
+          "signed=true" >> $env:GITHUB_OUTPUT
 
       - uses: actions/upload-artifact@v7
         with:
@@ -187,6 +233,7 @@ jobs:
 
       - name: Release notes
         env:
+          SIGNED: ${{ needs.tray.outputs.signed }}
           VERSION: ${{ steps.tag.outputs.version }}
           CORE: ${{ steps.tag.outputs.core }}
           PRERELEASE: ${{ steps.tag.outputs.prerelease }}
@@ -232,7 +279,11 @@ jobs:
             echo "- **[PtcglAutoBattleLog.exe]($base/releases/download/$TAG/PtcglAutoBattleLog.exe)**: run it to install (no administrator rights). Already installed? The app updates itself."
             echo "- **[PtcglAutoBattleLog-portable.zip]($base/releases/download/$TAG/PtcglAutoBattleLog-portable.zip)**: the portable version, no installation."
             echo
-            echo "Windows 10/11 only. The exe is not code-signed: if SmartScreen appears, click **More info**, then **Run anyway**. \`SHA256SUMS.txt\` has the files' hashes."
+            if [ "$SIGNED" = true ]; then
+              echo "Windows 10/11 only. The exe is code-signed (free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)); SmartScreen may still warn on a new version until it builds reputation: click **More info**, then **Run anyway**. \`SHA256SUMS.txt\` has the files' hashes."
+            else
+              echo "Windows 10/11 only. The exe is not code-signed: if SmartScreen appears, click **More info**, then **Run anyway**. \`SHA256SUMS.txt\` has the files' hashes."
+            fi
             echo
             echo "> **Unofficial mod, use at your own risk.** Modifying the game client may violate the game's Terms of Service, and the authors are not responsible for bans. Read the [disclaimer]($base/blob/$TAG/DISCLAIMER.md) first."
             echo

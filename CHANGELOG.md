@@ -9,6 +9,12 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+### Added
+
+- In-game panel with the rival's cards seen so far in the match and how many times each was
+  played, refreshed every 3 seconds from the battle log. Draggable; F7 hides it; `[Tracker]`
+  section of the plugin's cfg turns it off or changes the key.
+
 ### Changed
 
 - **New name: TCGKB Client** (formerly PTCGL Auto Battle Log). The tray, the windows, the Start menu

@@ -122,10 +122,13 @@ fn device_flow_and_accounts() {
     let req = server.last();
     assert!(req.method == "GET" && req.path == "/api/ptcgl/accounts" && req.bearer.as_deref() == Some("a1"));
     assert!(me.user.unwrap().name.as_deref() == Some("Manu") && me.accounts.len() == 1 && me.accounts[0].status.as_deref() == Some("verified"));
-    assert!(me.ladder.is_none());
+    assert!(me.ladder.is_none() && me.matches.is_empty());
     server.set(|_| reply(200, &(me_json().trim_end_matches('}').to_string() + r#","ladder":{"games":3,"minGames":5,"rank":null,"players":12}}"#)));
     let ladder = api.get_accounts("a1").unwrap().ladder.unwrap();
     assert_eq!(ladder, Ladder { games: 3, min_games: 5, rank: None, players: 12 });
+    server.set(|_| reply(200, &(me_json().trim_end_matches('}').to_string() + r#","matches":[{"id":"l1","matchId":"m1","endedUtc":"2026-12-01T20:00:00.000Z","result":"VICTORY","opponentName":null}]}"#)));
+    let m = api.get_accounts("a1").unwrap().matches;
+    assert!(m.len() == 1 && m[0].id == "l1" && m[0].match_id == "m1" && m[0].result == "VICTORY" && m[0].opponent_name.is_none());
     server.set(|_| reply(401, ""));
     assert!(api.get_accounts("a1").unwrap_err().is_auth());
 

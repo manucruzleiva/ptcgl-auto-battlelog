@@ -83,7 +83,8 @@ deletes its saved connection. A reused refresh token should revoke the whole gra
 ```json
 {"user":{"name":"Manu"},
  "accounts":[{"accountHash":"<64 hex>","name":"Ash","status":"verified"}],
- "ladder":{"games":3,"minGames":5,"rank":null,"players":37}}
+ "ladder":{"games":3,"minGames":5,"rank":null,"players":37},
+ "matches":[{"id":"<log id>","matchId":"<game match id>","endedUtc":"2026-12-01T20:00:00.000Z","result":"VICTORY","opponentName":"Gary"}]}
 ```
 * `ladder`: the ranking as tcgkb.app/leaderboard first shows it (Elo, all time, every game mode),
   updated every few minutes. `games`: the user's matches over the accounts they own (a disputed
@@ -91,6 +92,9 @@ deletes its saved connection. A reused refresh token should revoke the whole gra
   `minGames` (the user is then listed at the bottom as "Not ranked yet"); `players`: players ranked.
   `verified` does not change the rank: it only marks the row and settles a dispute. The status
   window explains this (`LadderStatus`); a tcgkb without `ladder` gets no explanation.
+* `matches`: the user's 100 newest uploads from every PC, newest first. The status window lists
+  the ones with no log file here (same result, file named within two minutes of `endedUtc`) beside
+  the local logs, and opens them at tcgkb.app/matches/<id>. A tcgkb without it: local logs only.
 
 `POST /api/ptcgl/claims`, `application/json`:
 ```json

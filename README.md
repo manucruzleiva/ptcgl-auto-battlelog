@@ -54,6 +54,10 @@
   your name, deck, duration, match id, file, queue and format), ready for Excel or Google Sheets.
 - **Your decklist with each match.** The cards of the deck you played are saved with the log, once
   per distinct deck in a `decks` subfolder (only yours: the game never has your opponent's).
+- **Your rival's cards, live.** During a match a small panel in the game lists the cards your
+  rival has shown so far and how many times each was played (from the battle log, so only what
+  the game already showed you). Drag it anywhere; F7 hides it. `[Tracker] RivalCards = false` in
+  the plugin's cfg turns it off.
 - **Your own Export clicks too.** Pressing Export yourself still works and is saved as well.
 - **One small download, no admin rights.** A single `.exe` installs everything for your Windows
   user in a few seconds. A portable version is available too.
@@ -72,6 +76,9 @@
 
 Requirements: Windows 10 (version 1903 or later) or Windows 11, 64-bit, with Pokémon TCG Live
 installed. Nothing else: the app uses .NET Framework 4.8, which those Windows versions include.
+
+Code signing: free code signing provided by [SignPath.io](https://about.signpath.io/), certificate
+by [SignPath Foundation](https://signpath.org/); see the [code signing policy](docs/CODE-SIGNING.md).
 
 Step-by-step guides with pictures, also for connecting [tcgkb](docs/quick-setup/tcgkb.md), are in [docs/quick-setup](docs/quick-setup/README.md).
 
