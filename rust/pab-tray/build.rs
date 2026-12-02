@@ -47,7 +47,7 @@ fn resources(repo: &std::path::Path, require: bool) {
         .set("CompanyName", "manucruzleiva")
         .set("ProductVersion", &version)
         .set("FileVersion", &version)
-        .set("OriginalFilename", "PtcglAutoBattleLog.exe");
+        .set("OriginalFilename", "TCGKB-Client.exe");
     if let Err(e) = res.compile() {
         // Only a check from another OS (no resource compiler): a release build must have them.
         if require {

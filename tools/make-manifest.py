@@ -2,11 +2,15 @@
 """Write update.json and SHA256SUMS.txt for a release (docs/ARCHITECTURE.md, "OTA updates").
 
     make-manifest.py --version 1.2.0 --tag v1.2.0 --owner OWNER --repo REPO \\
-                     --exe dist/PtcglAutoBattleLog.exe --out dist \\
-                     [--portable-zip dist/PtcglAutoBattleLog-portable.zip] \\
+                     --exe dist/TCGKB-Client.exe --out dist \\
+                     [--portable-zip dist/TCGKB-Client-portable.zip] \\
+                     [--legacy-repo ptcgl-auto-battlelog] \\
                      [--released-utc 2026-11-01T12:00:00Z]
 
-update.json lists only the exe: installed and portable copies update from the same file. The tray
+update.json lists only the exe: installed and portable copies update from the same file. With
+--legacy-repo it lists the exe a second time under its name before 2.3 (PtcglAutoBattleLog.exe) and
+the repository's name before the rename (GitHub redirects it), which is what older versions trust;
+the release uploads that copy too. The tray
 accepts an asset only if its URL is exactly https://github.com/{owner}/{repo}/releases/download/
 {tag}/{file} and the download matches "size" and "sha256", so everything that ends up in those
 fields is validated here with the same rules, and a manifest the tray would refuse is never written.
@@ -25,8 +29,9 @@ import os
 import re
 import sys
 
-EXE_ASSET = "PtcglAutoBattleLog.exe"
-PORTABLE_ASSET = "PtcglAutoBattleLog-portable.zip"
+EXE_ASSET = "TCGKB-Client.exe"
+PORTABLE_ASSET = "TCGKB-Client-portable.zip"
+LEGACY_EXE_ASSET = "PtcglAutoBattleLog.exe"
 MANIFEST = "update.json"
 SUMS = "SHA256SUMS.txt"
 
@@ -82,6 +87,7 @@ def build(args):
         raise Failure("--tag must be 'v' + version (v%s), got %r" % (args.version, args.tag))
     owner = safe_name(args.owner, "--owner")
     repo = safe_name(args.repo, "--repo")
+    legacy_repo = safe_name(args.legacy_repo, "--legacy-repo") if args.legacy_repo else None
 
     released = args.released_utc
     if released is None:
@@ -105,6 +111,8 @@ def build(args):
             if f.read(4) != b"PK\x03\x04":
                 raise Failure(args.portable_zip + " is not a zip file")
         sums.append((zip_sha, PORTABLE_ASSET))
+    if legacy_repo:
+        sums.append((sha, LEGACY_EXE_ASSET))
 
     base = "https://github.com/%s/%s/releases" % (owner, repo)
     manifest = {
@@ -121,6 +129,13 @@ def build(args):
             }
         ],
     }
+    if legacy_repo:
+        manifest["assets"].append({
+            "name": LEGACY_EXE_ASSET,
+            "url": "https://github.com/%s/%s/releases/download/%s/%s" % (owner, legacy_repo, args.tag, LEGACY_EXE_ASSET),
+            "size": size,
+            "sha256": sha,
+        })
 
     os.makedirs(args.out, exist_ok=True)
     text = json.dumps(manifest, indent=2, ensure_ascii=True) + "\n"
@@ -131,7 +146,7 @@ def build(args):
 
 def main(argv):
     parser = argparse.ArgumentParser(
-        description="Write update.json and SHA256SUMS.txt for a PTCGL Auto Battle Log release.")
+        description="Write update.json and SHA256SUMS.txt for a TCGKB Client release.")
     parser.add_argument("--version", required=True, help="release version, MAJOR.MINOR.PATCH[-PRERELEASE]")
     parser.add_argument("--tag", required=True, help="release tag, 'v' + version")
     parser.add_argument("--owner", required=True, help="GitHub owner the release is published under")
@@ -139,6 +154,7 @@ def main(argv):
     parser.add_argument("--exe", required=True, help="path to " + EXE_ASSET)
     parser.add_argument("--out", required=True, help="folder for " + MANIFEST + " and " + SUMS)
     parser.add_argument("--portable-zip", help="path to " + PORTABLE_ASSET + " (hashed into " + SUMS + ")")
+    parser.add_argument("--legacy-repo", help="the repository's name before the rename: also list the exe as " + LEGACY_EXE_ASSET + " there, for older versions")
     parser.add_argument("--released-utc", help="release date, yyyy-MM-ddTHH:mm:ssZ (default: now)")
     args = parser.parse_args(argv)
     try:

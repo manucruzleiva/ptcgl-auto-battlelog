@@ -1,6 +1,6 @@
 # Rust tray (in progress)
 
-The tray app (`PtcglAutoBattleLog.exe`) is being rewritten in Rust: one exe with no runtime
+The tray app (`TCGKB-Client.exe`) is being rewritten in Rust: one exe with no runtime
 dependencies, `tray-icon` + `muda` for the tray and menu, `egui` for the status window. The BepInEx
 plugin stays in C# (`src/Plugin`): BepInEx only loads .NET assemblies inside the game's Mono runtime,
 so the seal (docs/LOG-SEAL.md) and the `pluginVersion` tcgkb checks do not change.

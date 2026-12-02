@@ -31,7 +31,7 @@ fn fake_game(root: &Path) -> PathBuf {
 }
 
 fn session(tmp: &Path, portable: bool) -> Session {
-    let exe = tmp.join("app").join("PtcglAutoBattleLog.exe");
+    let exe = tmp.join("app").join("TCGKB-Client.exe");
     std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
     let cli = CommandLine { portable, ..Default::default() };
     let s = Session::create_in(&exe, &cli, tmp.join("local"), tmp.join("docs"), Some(payload()));
@@ -44,7 +44,7 @@ fn session_modes_and_settings() {
     let tmp = tempfile::tempdir().unwrap();
     let installed = session(tmp.path(), false);
     assert!(!installed.portable() && installed.paths().root == tmp.path().join("local").join("PtcglAutoBattleLog"));
-    assert!(installed.run_command().ends_with("PtcglAutoBattleLog.exe\" --background"));
+    assert!(installed.run_command().ends_with("TCGKB-Client.exe\" --background"));
 
     let portable = session(tmp.path(), true);
     assert!(portable.portable() && portable.portable_forced && portable.run_command().ends_with("--background --portable"));
@@ -122,7 +122,7 @@ fn updates_offer_install_and_restart() {
     let hex: String = pab_core::hashing::sha256(&new_exe).iter().map(|b| format!("{b:02x}")).collect();
     let base = format!("https://github.com/{}/{}/releases", crate::REPO_OWNER, crate::REPO_NAME);
     let manifest = format!(
-        r#"{{"version":"99.0.0","tag":"v99.0.0","assets":[{{"name":"PtcglAutoBattleLog.exe","url":"{base}/download/v99.0.0/PtcglAutoBattleLog.exe","size":{},"sha256":"{hex}"}}]}}"#,
+        r#"{{"version":"99.0.0","tag":"v99.0.0","assets":[{{"name":"TCGKB-Client.exe","url":"{base}/download/v99.0.0/TCGKB-Client.exe","size":{},"sha256":"{hex}"}}]}}"#,
         new_exe.len()
     );
     let net = Arc::new(move |url: &str, _download: bool| -> std::io::Result<Box<dyn std::io::Read>> {

@@ -4,7 +4,7 @@
 
 Please **do not open a public issue** for a security problem. Report it privately through GitHub:
 **Security** tab → **Report a vulnerability**
-(<https://github.com/manucruzleiva/ptcgl-auto-battlelog/security/advisories/new>).
+(<https://github.com/manucruzleiva/tcgkb-client/security/advisories/new>).
 
 Include what you found, how to reproduce it, the version (tray menu, first line), and whether it
 is the installed or the portable app. This is a volunteer project: we aim to acknowledge reports
@@ -57,7 +57,7 @@ The tray app installs an update only when **all** of these hold (the rules are i
 3. The downloaded file has exactly the `size` and `sha256` given in `update.json`. Otherwise it is
    deleted and the update is not applied.
 
-The previous exe is kept as `PtcglAutoBattleLog.exe.old` until the new one has started. You can
+The previous exe is kept as `TCGKB-Client.exe.old` until the new one has started. You can
 turn automatic installation off in the tray menu ("Install updates automatically"); you are then
 only notified.
 
@@ -85,7 +85,7 @@ do not protect against a compromise of the repository or of a maintainer's GitHu
   writes the zip with .NET's own zip code, so only its exe is comparable.
 - The exe is not code-signed (Windows SmartScreen warns about it). Check downloads against
   `SHA256SUMS.txt` from the same release, e.g. in PowerShell:
-  `Get-FileHash .\PtcglAutoBattleLog.exe -Algorithm SHA256`.
+  `Get-FileHash .\TCGKB-Client.exe -Algorithm SHA256`.
 
 ## Your signing key
 

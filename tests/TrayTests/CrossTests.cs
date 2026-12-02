@@ -402,7 +402,7 @@ static partial class Program
         foreach (var script in new[] { "build.sh", "build.ps1" })
         {
             var text = File.ReadAllText(Path.Combine(root, script));
-            Check(text.Contains(AppPaths.PortableMarkerFileName) && text.Contains("PtcglAutoBattleLog-portable.zip") && text.Contains(AppPaths.ExeName) &&
+            Check(text.Contains(AppPaths.PortableMarkerFileName) && text.Contains("TCGKB-Client-portable.zip") && text.Contains("TCGKB-Client.exe") && text.Contains(AppPaths.ExeName) &&
                   text.Contains("make-manifest.py"), script + " packages " + AppPaths.ExeName + " and " + AppPaths.PortableMarkerFileName + " into the portable zip");
             Check(text.Contains("LICENSE.txt") && text.Contains("THIRD-PARTY-NOTICES.txt") && text.Contains("LGPL-2.1.txt") && text.Contains("global.json"),
                   script + " also packages LICENSE.txt, THIRD-PARTY-NOTICES.txt and licenses/LGPL-2.1.txt, and checks the SDK global.json pins");
@@ -446,15 +446,17 @@ static partial class Program
         var python = FindPython();
         if (python == null) { Console.WriteLine("    (Python 3.8+ not found: skipped; build.sh always runs it)"); return; }
         var dir = TempDir();
-        var exe = Path.Combine(dir, UpdateChecker.ExeAssetName);
-        var zip = Path.Combine(dir, "PtcglAutoBattleLog-portable.zip");
+        // The release's exe is TCGKB-Client.exe; --legacy-repo also lists it under this tray's name
+        // (UpdateChecker.ExeAssetName), which is what versions before 2.3 look for.
+        var exe = Path.Combine(dir, "TCGKB-Client.exe");
+        var zip = Path.Combine(dir, "TCGKB-Client-portable.zip");
         var exeBytes = Encoding.ASCII.GetBytes("MZ" + string.Join(",", Enumerable.Range(0, 20000)));
         File.WriteAllBytes(exe, exeBytes);
         File.WriteAllBytes(zip, new byte[] { 0x50, 0x4B, 0x03, 0x04 }.Concat(Encoding.ASCII.GetBytes("not really a zip")).ToArray());
         var script = Path.Combine(RepoRoot(), "tools", "make-manifest.py");
         int Make(string version, string tag, string owner, string repo, string outDir, out string output) =>
             RunProcess(python, out output, "-I", "-X", "utf8", script, "--version", version, "--tag", tag, "--owner", owner, "--repo", repo,
-                       "--exe", exe, "--portable-zip", zip, "--out", outDir, "--released-utc", "2026-11-01T12:00:00Z");
+                       "--exe", exe, "--portable-zip", zip, "--legacy-repo", repo, "--out", outDir, "--released-utc", "2026-11-01T12:00:00Z");
 
         foreach (var (owner, repo) in new[] { (BuildInfo.RepoOwner, BuildInfo.RepoName), ("Some-Fork.x", "my_repo.2") })
         {
@@ -464,8 +466,8 @@ static partial class Program
             if (code != 0) { Console.WriteLine(output); continue; }
             var m = UpdateManifest.Parse(File.ReadAllText(Path.Combine(outDir, UpdateChecker.ManifestAssetName)));
             var asset = m.Find(UpdateChecker.ExeAssetName);
-            Check(m.Version == "1.2.3" && m.Tag == "v1.2.3" && m.ReleasedUtc == "2026-11-01T12:00:00Z" && m.Assets.Count == 1 && asset != null,
-                  owner + ": UpdateManifest.Parse reads it (version, tag, date, the exe only)");
+            Check(m.Version == "1.2.3" && m.Tag == "v1.2.3" && m.ReleasedUtc == "2026-11-01T12:00:00Z" && m.Assets.Count == 2 && asset != null && m.Find("TCGKB-Client.exe") != null,
+                  owner + ": UpdateManifest.Parse reads it (version, tag, date, the exe under both names)");
             if (asset == null) continue;
             var checker = new UpdateChecker(owner, repo, "1.2.2", (u, ct) => Task.FromResult<Stream>(new MemoryStream(exeBytes)));
             Check(checker.IsNewer(m) && checker.IsTrustedAssetUrl(asset.Url) && m.NotesUrl == "https://github.com/" + owner + "/" + repo + "/releases/tag/v1.2.3",
@@ -476,8 +478,9 @@ static partial class Program
             var other = new UpdateChecker(owner == BuildInfo.RepoOwner ? "Some-Fork.x" : BuildInfo.RepoOwner, repo, "1.2.2", (u, ct) => throw new InvalidOperationException());
             Check(!other.IsTrustedAssetUrl(asset.Url), owner + ": another repository's build does not trust it");
             var sums = File.ReadAllLines(Path.Combine(outDir, "SHA256SUMS.txt"));
-            Check(sums.Length == 2 && sums[0] == asset.Sha256 + "  " + UpdateChecker.ExeAssetName &&
-                  sums[1] == Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(zip))).ToLowerInvariant() + "  PtcglAutoBattleLog-portable.zip", owner + ": SHA256SUMS.txt");
+            Check(sums.Length == 3 && sums[0] == asset.Sha256 + "  TCGKB-Client.exe" &&
+                  sums[1] == Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(zip))).ToLowerInvariant() + "  TCGKB-Client-portable.zip" &&
+                  sums[2] == asset.Sha256 + "  " + UpdateChecker.ExeAssetName, owner + ": SHA256SUMS.txt");
         }
 
         // A pre-release (published as a GitHub pre-release, never the latest): written, ignored by the

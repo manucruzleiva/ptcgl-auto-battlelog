@@ -17,13 +17,13 @@ Chinese. The app's own labels ("Set API token...") stay in English in every lang
 Read [`steps.json`](steps.json) from its raw URL:
 
 ```
-https://raw.githubusercontent.com/manucruzleiva/ptcgl-auto-battlelog/main/docs/quick-setup/steps.json
+https://raw.githubusercontent.com/manucruzleiva/tcgkb-client/main/docs/quick-setup/steps.json
 ```
 
 and each picture from `baseUrl` + `imagePath`, with `{lang}` and `{step}` filled in, for example
 
 ```
-https://raw.githubusercontent.com/manucruzleiva/ptcgl-auto-battlelog/main/docs/quick-setup/images/es/tcgkb-connect.png
+https://raw.githubusercontent.com/manucruzleiva/tcgkb-client/main/docs/quick-setup/images/es/tcgkb-connect.png
 ```
 
 `main` is what the latest work says, which can be ahead of the released app. Raw GitHub URLs are

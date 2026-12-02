@@ -4,7 +4,7 @@ PTCGL Auto Battle Log has two parts that never talk to each other directly. They
 disk:
 
 ```
- Pokémon TCG Live (Unity/Mono)                         Windows tray app (PtcglAutoBattleLog.exe)
+ Pokémon TCG Live (Unity/Mono)                         Windows tray app (TCGKB-Client.exe)
  ┌───────────────────────────────┐                     ┌──────────────────────────────────────────┐
  │ BepInEx 5 (winhttp.dll proxy) │                     │ installs / repairs BepInEx + the plugin   │
  │  └ PtcglAutoBattleLog.Plugin  │── *.txt, index.csv ─▶│ watches the logs folder → notifications  │
@@ -38,8 +38,8 @@ Everything below is a contract: both sides, the tests and the release pipeline d
 
 | File | Written by | Purpose |
 |---|---|---|
-| `PtcglAutoBattleLog.exe` | tray installer / updater | the installed tray app (the only copy that runs) |
-| `PtcglAutoBattleLog.exe.old` | updater | previous exe during a self-update; deleted on next start |
+| `TCGKB-Client.exe` | tray installer / updater | the installed tray app (the only copy that runs) |
+| `TCGKB-Client.exe.old` | updater | previous exe during a self-update; deleted on next start |
 | `settings.json` | tray | tray settings (below) |
 | `plugin-status.json` | plugin | heartbeat and last saved log (below) |
 | `tray.log` (+ `tray.log.1`) | tray | diagnostic log, rotated at 512 KB |
@@ -149,7 +149,7 @@ Unknown or missing fields fall back to these defaults; a corrupt file is kept as
 
 | Arguments | Behaviour |
 |---|---|
-| *(none)* | Not running from `%LOCALAPPDATA%\PtcglAutoBattleLog\PtcglAutoBattleLog.exe` → **install** (stop a running tray, copy self there, register, start the installed copy with `--first-run`, exit; see "Install and uninstall"), unless the installed exe is newer: then start (or show) that one and install nothing. Running from there (or in portable mode) → run the tray; if a tray is already running, tell it to show itself (the status window) and exit. |
+| *(none)* | Not running from `%LOCALAPPDATA%\PtcglAutoBattleLog\TCGKB-Client.exe` → **install** (stop a running tray, copy self there, register, start the installed copy with `--first-run`, exit; see "Install and uninstall"), unless the installed exe is newer: then start (or show) that one and install nothing. Running from there (or in portable mode) → run the tray; if a tray is already running, tell it to show itself (the status window) and exit. |
 | `--background` | Started by the `Run` key at logon: run the tray, silently if one is already running. Never installs (from outside the install folder in installed mode it exits) and never shows the disclaimer. |
 | `--first-run` | Run the tray and show the welcome notification. |
 | `--updated-from <version>` | Run the tray and show "Updated to vX". |
@@ -195,7 +195,7 @@ running" and is reported as such, never as a crash.
   running tray is asked to show itself, or the installed exe is started, and the player is told a
   newer version is installed (exit 0) → disclaimer → stop a running
   tray (exit event, then take the mutex, up to 10 s) → 1.0 migration → copy self to
-  `PtcglAutoBattleLog.exe.new`, `SelfUpdate.Swap` it in → find the game (`GameLocator` with the
+  `TCGKB-Client.exe.new`, `SelfUpdate.Swap` it in → find the game (`GameLocator` with the
   registry `Uninstall` entries of HKCU, HKLM and HKLM's 32-bit view whose `DisplayName` contains
   `TCG Live` / `Trading Card Game Live`, and the running game's path; else a folder picker; Cancel
   installs anyway and the tray keeps looking once a minute) → `bepInExInstalledByUs` = the game had
@@ -323,7 +323,7 @@ daemon report refreshes the items and the window.
   `version` must equal the tag's. Versions compare as SemVer 2.0 (`1.3.2-beta.1` < `1.3.2-beta.2`
   < `1.3.2`). A beta build back on stable updates to the release of its number or a higher one.
 * Checked 1 minute after start and then every 6 hours (and from the menu).
-* Release assets: `PtcglAutoBattleLog.exe`, `PtcglAutoBattleLog-portable.zip`, `update.json`,
+* Release assets: `TCGKB-Client.exe`, `TCGKB-Client-portable.zip`, `update.json`,
   `SHA256SUMS.txt` (hashes of the exe and the zip). `update.json` lists only the exe: installed and
   portable copies update from the same file.
 * `release.yml` marks a release latest only when its version is at least the highest published
@@ -337,11 +337,11 @@ daemon report refreshes the items and the window.
   "version": "1.2.0",
   "tag": "v1.2.0",
   "releasedUtc": "2026-11-01T12:00:00Z",
-  "notesUrl": "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/tag/v1.2.0",
+  "notesUrl": "https://github.com/manucruzleiva/tcgkb-client/releases/tag/v1.2.0",
   "assets": [
     {
-      "name": "PtcglAutoBattleLog.exe",
-      "url": "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/PtcglAutoBattleLog.exe",
+      "name": "TCGKB-Client.exe",
+      "url": "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/TCGKB-Client.exe",
       "size": 812345,
       "sha256": "<64 lowercase hex chars>"
     }
@@ -356,7 +356,7 @@ daemon report refreshes the items and the window.
   byte count equals `size` and its SHA-256 equals `sha256`. Downloads follow GitHub's redirect to
   its asset CDN.
 * Apply: download to `updates\PtcglAutoBattleLog-<version>.exe.partial`, verify, rename to `.exe`.
-  Then rename the running exe to `PtcglAutoBattleLog.exe.old` (allowed on Windows), move the new one
+  Then rename the running exe to `TCGKB-Client.exe.old` (allowed on Windows), move the new one
   into place, start it with `--updated-from <old version>`, exit. The new instance waits up to 10 s
   for the old one's mutex, and deletes `.old` on start.
 * The plugin is updated as a side effect: the new exe embeds the new plugin, and the daemon loop
@@ -460,7 +460,7 @@ src/Plugin/                     BepInEx plugin (net472)
   Core/LogsFolder.cs            OutputFolder → folder, with the BepInEx-garbling fallbacks
   Core/PluginStatusWriter.cs    plugin-status.json
   Core/PluginConfig.cs          cfg GUID, section and key names (shared contract with the tray's GameInstall)
-src/Tray/                       tray app (net48 WinForms) → PtcglAutoBattleLog.exe
+src/Tray/                       tray app (net48 WinForms) → TCGKB-Client.exe
   Logic/                        platform-neutral, unit-tested on .NET 8 (no WinForms/Registry)
   *.cs                          UI, Windows integration, install/uninstall, update service
 tests/CoreTests/                plugin core vs fake game classes (net8 console)
@@ -505,7 +505,7 @@ public sealed class AppPaths
     public AppPaths(string localAppData, string documents);
     public static AppPaths ForCurrentUser();
     public string Root { get; }              // <localAppData>\PtcglAutoBattleLog
-    public string InstalledExe { get; }      // Root\PtcglAutoBattleLog.exe
+    public string InstalledExe { get; }      // Root\TCGKB-Client.exe
     public string OldExe { get; }            // InstalledExe + ".old"
     public string SettingsFile { get; }      // Root\settings.json
     public string PluginStatusFile { get; }  // Root\plugin-status.json
@@ -625,7 +625,7 @@ public sealed class UpdateVerificationException : Exception { }
 
 public sealed class UpdateChecker
 {
-    public const string ExeAssetName = "PtcglAutoBattleLog.exe";
+    public const string ExeAssetName = "TCGKB-Client.exe";
     public UpdateChecker(string owner, string repo, string currentVersion,
                          Func<string, CancellationToken, Task<Stream>> openUrl);  // HTTP GET, follows redirects
     public string ManifestUrl { get; }                 // stable: releases/latest/download/update.json
@@ -721,7 +721,7 @@ public sealed class TrayLog
 Same exe, no installation. Portable mode is on when a file named `portable.txt` sits next to the
 running exe, or with `--portable`.
 
-* Release asset `PtcglAutoBattleLog-portable.zip` contains `PtcglAutoBattleLog\PtcglAutoBattleLog.exe`,
+* Release asset `TCGKB-Client-portable.zip` contains `PtcglAutoBattleLog\TCGKB-Client.exe`,
   `PtcglAutoBattleLog\portable.txt` (a short note explaining what the marker does), and the license
   texts of what the exe carries: `LICENSE.txt` (this project, MIT), `THIRD-PARTY-NOTICES.txt` and
   `licenses\LGPL-2.1.txt` (Unity Doorstop). Text entries have CRLF line endings; all entries are

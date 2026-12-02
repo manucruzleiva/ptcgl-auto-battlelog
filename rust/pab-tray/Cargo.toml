@@ -1,12 +1,12 @@
 [package]
 name = "pab-tray"
-description = "PtcglAutoBattleLog.exe: the tray app, installer, repair daemon and updater"
+description = "TCGKB-Client.exe: the tray app, installer, repair daemon and updater"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "PtcglAutoBattleLog"
+name = "TCGKB-Client"
 path = "src/main.rs"
 
 [dependencies]

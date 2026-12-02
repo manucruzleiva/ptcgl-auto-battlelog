@@ -13,7 +13,7 @@
 
     <!-- Where OTA updates come from. Forks override these (or pass -p:RepoOwner=... on build). -->
     <RepoOwner Condition="'$(RepoOwner)' == ''">manucruzleiva</RepoOwner>
-    <RepoName Condition="'$(RepoName)' == ''">ptcgl-auto-battlelog</RepoName>
+    <RepoName Condition="'$(RepoName)' == ''">tcgkb-client</RepoName>
 
     <BepInExVersion>5.4.23.3</BepInExVersion>
     <BepInExZip>BepInEx_win_x64_$(BepInExVersion).zip</BepInExZip>

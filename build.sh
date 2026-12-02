@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests, builds and packages PTCGL Auto Battle Log into dist/ (docs/ARCHITECTURE.md). CI and the
+# Tests, builds and packages TCGKB Client into dist/ (docs/ARCHITECTURE.md). CI and the
 # release workflow run exactly this; build.ps1 is the same for Windows developers.
 #
 #   ./build.sh [VERSION]
@@ -11,7 +11,8 @@
 # PYTHON       Python 3.8+ (default: the first of python3, python that is 3.8+).
 # SOURCE_DATE_EPOCH  timestamp of the files in the portable zip (default: the HEAD commit's time).
 #
-# Output: dist/PtcglAutoBattleLog.exe, dist/PtcglAutoBattleLog-portable.zip, dist/update.json,
+# Output: dist/TCGKB-Client.exe (and the same file as PtcglAutoBattleLog.exe, for versions before
+# 2.3), dist/TCGKB-Client-portable.zip, dist/update.json,
 # dist/SHA256SUMS.txt - the four assets of a GitHub release.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -24,8 +25,10 @@ BEPINEX_SHA256=41a089e5b1b1f0713b331346baf6677b1184c69eabebf51101097954e854c749
 BEPINEX_ZIP="BepInEx_win_x64_${BEPINEX_VER}.zip"
 BEPINEX_URL="https://github.com/BepInEx/BepInEx/releases/download/v${BEPINEX_VER}/${BEPINEX_ZIP}"
 
-EXE_NAME=PtcglAutoBattleLog.exe
-PORTABLE_ZIP=PtcglAutoBattleLog-portable.zip
+EXE_NAME=TCGKB-Client.exe
+LEGACY_EXE_NAME=PtcglAutoBattleLog.exe   # also the C# tray's assembly name
+PORTABLE_ZIP=TCGKB-Client-portable.zip
+LEGACY_REPO="${LEGACY_REPO_NAME:-ptcgl-auto-battlelog}"
 
 DOTNET="${DOTNET:-dotnet}"
 PYTHON="${PYTHON:-}"
@@ -91,7 +94,7 @@ done
 # print whatever the locale (the sample logs name opponents with accents, emoji and CJK).
 PYRUN=("$PYTHON" -I -X utf8)
 
-echo "PTCGL Auto Battle Log v$VERSION - updates from github.com/$OWNER/$REPO"
+echo "TCGKB Client v$VERSION - updates from github.com/$OWNER/$REPO"
 echo "dotnet $("$DOTNET" --version), $("$PYTHON" --version 2>&1)"
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/ptcgl-build.XXXXXX")"
@@ -209,7 +212,7 @@ step "Building $EXE_NAME v$VERSION (plugin embedded)"
 "$DOTNET" build src/Tray/PtcglAutoBattleLog.Tray.csproj -c Release -nologo \
     "-p:Version=$VERSION" "-p:RepoOwner=$OWNER" "-p:RepoName=$REPO" \
     || die "building src/Tray failed"
-EXE="src/Tray/bin/Release/$EXE_NAME"
+EXE="src/Tray/bin/Release/$LEGACY_EXE_NAME"
 [ -f "$EXE" ] || die "$EXE was not produced"
 # The BepInEx zip is embedded, so a smaller exe means the payload is missing.
 [ "$(wc -c <"$EXE")" -gt "$(wc -c <"cache/$BEPINEX_ZIP")" ] || die "$EXE is too small to contain its payload"
@@ -220,6 +223,7 @@ step "Packaging dist/"
 rm -rf dist
 mkdir -p dist
 cp "$EXE" "dist/$EXE_NAME"
+cp "$EXE" "dist/$LEGACY_EXE_NAME"
 
 if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
     SOURCE_DATE_EPOCH="$(git log -1 --format=%ct 2>/dev/null || true)"
@@ -242,14 +246,14 @@ note = open(note_path, encoding="utf-8").read()
 note = note.replace("@PROJECT_URL@", project_url).replace("@VERSION@", version)
 
 def entry(name):
-    info = zipfile.ZipInfo("PtcglAutoBattleLog/" + name, date_time=stamp)
+    info = zipfile.ZipInfo("TCGKB-Client/" + name, date_time=stamp)
     info.compress_type = zipfile.ZIP_STORED
     info.create_system = 0
     info.external_attr = 0
     return info
 
 with zipfile.ZipFile(out + ".tmp", "w") as z:
-    z.writestr(entry("PtcglAutoBattleLog.exe"), open(exe, "rb").read())
+    z.writestr(entry("TCGKB-Client.exe"), open(exe, "rb").read())
     z.writestr(entry("portable.txt"), notepad(note))
     for source, name in texts:
         z.writestr(entry(name), notepad(open(source, encoding="utf-8").read()))
@@ -258,10 +262,10 @@ PY
 
 step "Release manifest: dist/update.json, dist/SHA256SUMS.txt"
 "${PYRUN[@]}" tools/make-manifest.py --version "$VERSION" --tag "v$VERSION" --owner "$OWNER" --repo "$REPO" \
-    --exe "dist/$EXE_NAME" --portable-zip "dist/$PORTABLE_ZIP" --out dist \
+    --exe "dist/$EXE_NAME" --portable-zip "dist/$PORTABLE_ZIP" --legacy-repo "$LEGACY_REPO" --out dist \
     || die "tools/make-manifest.py failed"
 
 end_group
 echo
-echo "Done: PTCGL Auto Battle Log v$VERSION (updates from github.com/$OWNER/$REPO)"
+echo "Done: TCGKB Client v$VERSION (updates from github.com/$OWNER/$REPO)"
 for f in dist/*; do printf '  %-40s %10s bytes\n' "$f" "$(wc -c <"$f" | tr -d ' ')"; done

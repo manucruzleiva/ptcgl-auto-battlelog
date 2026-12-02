@@ -4,7 +4,7 @@ PTCGL Auto Battle Log is licensed under the MIT License (see LICENSE). It redist
 
 What is redistributed, and how
 
-PtcglAutoBattleLog.exe embeds, as a resource, the official BepInEx release archive BepInEx_win_x64_5.4.23.3.zip, byte for byte as published by the BepInEx project (SHA-256 41a089e5b1b1f0713b331346baf6677b1184c69eabebf51101097954e854c749, verified by the build scripts), downloaded from <https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.3/BepInEx_win_x64_5.4.23.3.zip>.
+TCGKB-Client.exe embeds, as a resource, the official BepInEx release archive BepInEx_win_x64_5.4.23.3.zip, byte for byte as published by the BepInEx project (SHA-256 41a089e5b1b1f0713b331346baf6677b1184c69eabebf51101097954e854c749, verified by the build scripts), downloaded from <https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.3/BepInEx_win_x64_5.4.23.3.zip>.
 
 The app extracts the files of that archive, unmodified, into the Pokémon TCG Live game folder, where they stay separate files: you can replace or remove them (see "Uninstall" in the README). The plugin PtcglAutoBattleLog.Plugin.dll is this project's own code; it uses BepInEx and HarmonyX through their public APIs and contains no code from them.
 

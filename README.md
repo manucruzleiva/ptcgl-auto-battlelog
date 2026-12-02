@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/manucruzleiva/ptcgl-auto-battlelog?sort=semver"></a>
-  <a href="https://github.com/manucruzleiva/ptcgl-auto-battlelog/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/manucruzleiva/ptcgl-auto-battlelog/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/manucruzleiva/tcgkb-client/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/manucruzleiva/tcgkb-client?sort=semver"></a>
+  <a href="https://github.com/manucruzleiva/tcgkb-client/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/manucruzleiva/tcgkb-client/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey.svg">
 </p>
@@ -84,13 +84,13 @@ Step-by-step guides with pictures, also for connecting [tcgkb](docs/quick-setup/
 
 | Download | For |
 |---|---|
-| [`PtcglAutoBattleLog.exe`](https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/latest/download/PtcglAutoBattleLog.exe) | **Most players.** Installs for your Windows user, starts with Windows, appears in Apps & Features. |
-| [`PtcglAutoBattleLog-portable.zip`](https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/latest/download/PtcglAutoBattleLog-portable.zip) | Players who don't want an installation. See [Portable version](#portable-version). |
+| [`TCGKB-Client.exe`](https://github.com/manucruzleiva/tcgkb-client/releases/latest/download/TCGKB-Client.exe) | **Most players.** Installs for your Windows user, starts with Windows, appears in Apps & Features. |
+| [`TCGKB-Client-portable.zip`](https://github.com/manucruzleiva/tcgkb-client/releases/latest/download/TCGKB-Client-portable.zip) | Players who don't want an installation. See [Portable version](#portable-version). |
 
-Both are on the [latest release](https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/latest)
+Both are on the [latest release](https://github.com/manucruzleiva/tcgkb-client/releases/latest)
 page, together with `SHA256SUMS.txt` if you want to check the files.
 
-1. **Run `PtcglAutoBattleLog.exe`** (double-click it; not with "Run as administrator", which the
+1. **Run `TCGKB-Client.exe`** (double-click it; not with "Run as administrator", which the
    installer refuses: it installs for your Windows user only). The exe is not code-signed, so
    Windows SmartScreen may say "Windows protected your PC". Click **More info**, then **Run
    anyway**. (Every release is built from this repository's source by GitHub Actions; see
@@ -116,8 +116,8 @@ its Spanish result labels are converted to English; existing file names are left
 
 ## Portable version
 
-Same app, no installation. Extract `PtcglAutoBattleLog-portable.zip` anywhere (a folder you
-sync, a USB stick) and run `PtcglAutoBattleLog\PtcglAutoBattleLog.exe`. The file `portable.txt`
+Same app, no installation. Extract `TCGKB-Client-portable.zip` anywhere (a folder you
+sync, a USB stick) and run `PtcglAutoBattleLog\TCGKB-Client.exe`. The file `portable.txt`
 next to the exe is what makes it portable; if you delete it, the next start installs the app
 normally. (Starting the exe with `--portable` has the same effect as the file.) The zip also
 holds `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` and `licenses\LGPL-2.1.txt`, the licenses of the
@@ -147,7 +147,7 @@ menu. Updates replace the portable exe in place.
 - your logs folder.
 
 The installed and the portable app never run at the same time: starting one while the other is
-running just shows the running one. (Running a downloaded `PtcglAutoBattleLog.exe` to install is
+running just shows the running one. (Running a downloaded `TCGKB-Client.exe` to install is
 the exception: it closes whichever copy is running, then installs. If a newer version is already
 installed, an older download installs nothing and starts the installed one instead.)
 
@@ -226,7 +226,7 @@ failed). Hover over it or open the menu for details.
 
 The tray app checks one minute after it starts and then every 6 hours (or when you click **Check
 for updates now**) by reading
-`https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/latest/download/update.json`.
+`https://github.com/manucruzleiva/tcgkb-client/releases/latest/download/update.json`.
 
 An update is installed only if **all** of these hold:
 
@@ -240,7 +240,7 @@ restarts; the plugin inside the game is updated the next time the game is closed
 
 **Beta channel.** **Updates ▸ Update channel ▸ Beta** also installs test versions (GitHub pre-releases such
 as `v1.3.2-beta.1`) before they become a release: the app then lists the repository's newest
-releases through `https://api.github.com/repos/manucruzleiva/ptcgl-auto-battlelog/releases` and
+releases through `https://api.github.com/repos/manucruzleiva/tcgkb-client/releases` and
 takes the highest version, beta or not. The same download checks apply. Betas may have bugs. **Stable**
 (the default) gets releases only; switching back to it keeps the beta you have until the next
 release, which replaces it.
@@ -384,7 +384,7 @@ updates and updates.
 ## Troubleshooting
 
 Start with **Help ▸ Diagnostics ▸ Copy diagnostic info** in the tray menu and paste it into a
-[bug report](https://github.com/manucruzleiva/ptcgl-auto-battlelog/issues/new/choose). The files
+[bug report](https://github.com/manucruzleiva/tcgkb-client/issues/new/choose). The files
 worth looking at:
 
 | File | What it tells you |
@@ -435,8 +435,8 @@ checks the plugin's sealed sample logs with `tools/verify_log.py` (and that tamp
 rejected), builds the exe and writes `dist/`:
 
 ```
-dist/PtcglAutoBattleLog.exe            the app (installer, tray, updater)
-dist/PtcglAutoBattleLog-portable.zip   PtcglAutoBattleLog/PtcglAutoBattleLog.exe + portable.txt + license texts
+dist/TCGKB-Client.exe            the app (installer, tray, updater)
+dist/TCGKB-Client-portable.zip   PtcglAutoBattleLog/TCGKB-Client.exe + portable.txt + license texts
 dist/update.json                       the update manifest
 dist/SHA256SUMS.txt                    hashes of the exe and the zip
 ```

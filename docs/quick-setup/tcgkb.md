@@ -22,11 +22,11 @@ Sign up with Google or email. Only players with an account show up in the rankin
 
 ![Blue Windows SmartScreen warning with the Run anyway button](images/en/download.png)
 
-Download PtcglAutoBattleLog.exe and double-click it. Windows may show a blue warning because the app is new: click “More info”, then “Run anyway”.
+Download TCGKB-Client.exe and double-click it. Windows may show a blue warning because the app is new: click “More info”, then “Run anyway”.
 
 > Don't run it as administrator: TCGKB Client installs for your user only.
 
-[Download TCGKB Client for Windows](https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/latest/download/PtcglAutoBattleLog.exe)
+[Download TCGKB Client for Windows](https://github.com/manucruzleiva/tcgkb-client/releases/latest/download/TCGKB-Client.exe)
 
 ## 3. Accept the notice and install
 

@@ -7,7 +7,7 @@ body:
       value: |
         Thanks for the report! Please do not include anything private: logs can contain your
         Windows user name, and battle logs contain player names.
-        Security problems: please use [private reporting](https://github.com/manucruzleiva/ptcgl-auto-battlelog/security/advisories/new) instead (see SECURITY.md).
+        Security problems: please use [private reporting](https://github.com/manucruzleiva/tcgkb-client/security/advisories/new) instead (see SECURITY.md).
 
   - type: textarea
     id: what
@@ -31,8 +31,8 @@ body:
     attributes:
       label: Installed or portable?
       options:
-        - Installed (PtcglAutoBattleLog.exe)
-        - Portable (PtcglAutoBattleLog-portable.zip)
+        - Installed (TCGKB-Client.exe)
+        - Portable (TCGKB-Client-portable.zip)
         - Not installed yet / the installer failed
     validations:
       required: true

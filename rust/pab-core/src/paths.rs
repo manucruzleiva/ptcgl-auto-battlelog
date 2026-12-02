@@ -5,7 +5,9 @@
 use std::path::{Path, PathBuf};
 
 pub const APP_ID: &str = "PtcglAutoBattleLog";
-pub const EXE_NAME: &str = "PtcglAutoBattleLog.exe";
+pub const EXE_NAME: &str = "TCGKB-Client.exe";
+/// The installed exe's name before 2.3: an update from an older version lands here (main.rs moves it).
+pub const LEGACY_EXE_NAME: &str = "PtcglAutoBattleLog.exe";
 pub const LOGS_FOLDER_NAME: &str = "PTCGL Battle Logs";
 pub const PORTABLE_MARKER_FILE_NAME: &str = "portable.txt";
 pub const PORTABLE_DATA_FOLDER_NAME: &str = "data";
@@ -20,6 +22,8 @@ pub struct AppPaths {
     /// The exe that runs the tray: the installed copy, or the portable exe itself.
     pub installed_exe: PathBuf,
     pub old_exe: PathBuf,
+    /// Installed: root\PtcglAutoBattleLog.exe, the exe before the rename.
+    pub legacy_exe: PathBuf,
     pub settings_file: PathBuf,
     /// The plugin knows nothing about portable mode: it always writes here.
     pub plugin_status_file: PathBuf,
@@ -58,6 +62,7 @@ impl AppPaths {
             updates_dir: root.join("updates"),
             default_logs_folder: documents.join(LOGS_FOLDER_NAME),
             old_exe: PathBuf::from(old),
+            legacy_exe: root.join(LEGACY_EXE_NAME),
             is_portable: portable_exe.is_some(),
             uses_fallback_data: portable_exe.is_some() && fallback,
             installed_exe,
@@ -87,8 +92,9 @@ mod tests {
         let (lad, docs) = (Path::new("/lad"), Path::new("/docs"));
         let p = AppPaths::installed(lad, docs);
         assert_eq!(p.root, Path::new("/lad/PtcglAutoBattleLog"));
-        assert_eq!(p.installed_exe, Path::new("/lad/PtcglAutoBattleLog/PtcglAutoBattleLog.exe"));
-        assert_eq!(p.old_exe, Path::new("/lad/PtcglAutoBattleLog/PtcglAutoBattleLog.exe.old"));
+        assert_eq!(p.installed_exe, Path::new("/lad/PtcglAutoBattleLog/TCGKB-Client.exe"));
+        assert_eq!(p.old_exe, Path::new("/lad/PtcglAutoBattleLog/TCGKB-Client.exe.old"));
+        assert_eq!(p.legacy_exe, Path::new("/lad/PtcglAutoBattleLog/PtcglAutoBattleLog.exe"));
         assert_eq!(p.settings_file, Path::new("/lad/PtcglAutoBattleLog/settings.json"));
         assert_eq!(p.default_logs_folder, Path::new("/docs/PTCGL Battle Logs"));
         assert!(!p.is_portable && !p.uses_fallback_data);
