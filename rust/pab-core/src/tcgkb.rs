@@ -123,6 +123,22 @@ pub struct Accounts {
     pub accounts: Vec<Account>,
     /// Where the user stands on the ranking; None from a tcgkb older than this field.
     pub ladder: Option<Ladder>,
+    /// Their newest uploads from every PC, newest first; empty from a tcgkb older than this field.
+    pub matches: Vec<UploadedMatch>,
+}
+
+/// A match the user uploaded, from this PC or another: the window lists the ones not on disk here.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct UploadedMatch {
+    /// Opens at tcgkb.app/matches/<id>.
+    pub id: String,
+    pub match_id: String,
+    /// ISO 8601 UTC.
+    pub ended_utc: String,
+    /// VICTORY, DEFEAT or NO-RESULT.
+    pub result: String,
+    pub opponent_name: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
