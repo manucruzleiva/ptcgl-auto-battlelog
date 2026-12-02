@@ -13,6 +13,22 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 - Rival page in the client window: the cards your rival has shown in the current match (or the
   last one), live while you play, also when the in-game panel is off or hidden.
+- **Match view**: a click on a match opens it in the window instead of on tcgkb.app. Both decks,
+  date and mode; a score sheet for you and your rival (who went first, mulligans, Prize cards,
+  biggest hit), turns and how it ended; the cards each side showed and how many times each was
+  played; and the whole battle log in colour. **Open on tcgkb.app** and **Open log file** are at
+  the top. A match not on tcgkb yet shows its battle log. Right-click still opens the log file.
+
+### Fixed
+
+- On the Matches page the date ran into the Prize cards: it now has its own column, and the
+  Decks column takes the width that is left. Same on Home's Last matches, where **See all** no
+  longer covers the table header.
+
+### Changed
+
+- A struck-out match is now one someone conceded on the first turn (tcgkb's new rule); the
+  tooltip says so. Games without attacks that lasted longer, AFK and timeouts count.
 
 ### Changed
 

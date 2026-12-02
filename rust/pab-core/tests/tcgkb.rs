@@ -132,6 +132,17 @@ fn device_flow_and_accounts() {
     server.set(|_| reply(401, ""));
     assert!(api.get_accounts("a1").unwrap_err().is_auth());
 
+    let id = "0123456789abcdef01234567";
+    server.set(|_| reply(200, r#"{"id":"0123456789abcdef01234567","result":"VICTORY","endReason":"prizes","log":"Setup","sheet":{"wentFirst":true,"turns":9,"prizes":6,"maxDamage":{"damage":280,"pokemon":"Dragapult ex","attack":"Phantom Dive","turn":5},"counted":true},"seen":{"player":[{"name":"Dreepy","code":"sv6_128","played":3}],"opponent":[]}}"#));
+    let d = api.get_match("a1", id).unwrap();
+    let req = server.last();
+    assert!(req.method == "GET" && req.path == format!("/api/ptcgl/matches/{id}") && req.bearer.as_deref() == Some("a1"));
+    let sheet = d.sheet.unwrap();
+    assert!(sheet.went_first == Some(true) && sheet.prizes == Some(6) && sheet.opponent_prizes.is_none() && sheet.max_damage.unwrap().damage == 280);
+    assert!(d.seen.unwrap().player[0].played == 3 && d.end_reason.as_deref() == Some("prizes"));
+    let before = server.requests.lock().unwrap().len();
+    assert!(api.get_match("a1", "../accounts").is_err() && server.requests.lock().unwrap().len() == before, "not an id: never sent");
+
     server.set(|_| reply(409, r#"{"error":"claimed_by_other"}"#));
     let taken = api.upload_log("a1", &ClaimEvidence { file_name: "a.txt".into(), log: "QQ==".into(), ..Default::default() }).unwrap_err();
     assert!(taken.code == "claimed_by_other" && taken.message.contains("another tcgkb user"));
@@ -151,7 +162,7 @@ fn connect_refresh_disconnect() {
     let st = state.clone();
     server.set(move |r| {
         let mut s = st.lock().unwrap();
-        match r.path {
+        match r.path.as_str() {
             "/api/device/code" => reply(200, CODE_JSON),
             "/api/device/token" if field(r, "grant_type").as_deref() == Some("refresh_token") => {
                 if field(r, "refresh_token") != Some(format!("r{}", s.0 + 1)) {
@@ -204,7 +215,7 @@ fn connect_refresh_disconnect() {
     let offline = TcgkbConnection::new(TcgkbApi::new(|_: &Request| Err("offline".into())), tcgkb_store(dir.path(), xor(), xor()), clock.clone());
     assert!(!offline.disconnect() && !offline.is_connected(), "disconnect offline: forgotten anyway, reported");
 
-    server.set(|r| match r.path {
+    server.set(|r| match r.path.as_str() {
         "/api/ptcgl/accounts" => reply(500, ""),
         "/api/device/code" => reply(200, CODE_JSON),
         "/api/device/revoke" => reply(200, "{}"),
