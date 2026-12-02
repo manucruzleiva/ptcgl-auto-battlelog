@@ -27,5 +27,11 @@ namespace PtcglAutoBattleLog.Core
         public const string DiagnosticsSection = "Diagnostics";
         public const string DumpMatchFieldsKey = "DumpMatchFields";
         public const bool DumpMatchFieldsDefault = false;
+
+        /// <summary>Plugin only: the in-game list of the rival's cards (RivalCards).</summary>
+        public const string TrackerSection = "Tracker";
+        public const string RivalCardsKey = "RivalCards";
+        public const bool RivalCardsDefault = true;
+        public const string RivalCardsHotkeyKey = "ToggleKey";
     }
 }

@@ -401,7 +401,10 @@ namespace PtcglAutoBattleLog.Core
 
         // ------------------------------------------------------------------ battle log
 
-        public string ExportBattleLog()
+        public string ExportBattleLog() => ExportBattleLog(true);
+
+        /// <param name="allowFallback">False skips <see cref="FallbackExportData"/>, which scans every object in the game: too slow to run every few seconds.</param>
+        public string ExportBattleLog(bool allowFallback)
         {
             if (!Resolve()) return null;
             object data = null;
@@ -412,7 +415,7 @@ namespace PtcglAutoBattleLog.Core
             }
             catch (Exception e) { WarnOnce("data", "MatchManager.BattleLogExportData failed: " + Unwrap(e).Message); }
 
-            if (data == null && FallbackExportData != null)
+            if (data == null && allowFallback && FallbackExportData != null)
             {
                 try { data = FallbackExportData(); } catch { }
             }
