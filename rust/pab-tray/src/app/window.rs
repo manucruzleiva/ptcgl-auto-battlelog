@@ -82,6 +82,8 @@ struct Snapshot {
     streamer: bool,
     sign_in: Option<u32>,
     auto_upload: Option<(u32, bool)>,
+    /// "Pause saving matches": its id and whether saving is on (not paused).
+    saving: (u32, bool),
     last_upload: Option<String>,
     me: Option<Accounts>,
     matches: Arc<Vec<Match>>,
@@ -208,7 +210,8 @@ impl Tray {
         let auto = crate::uploads::tcgkb_auto(s);
         let mut home: Vec<Item> = p.consent.into_iter().chain(p.choose_game).collect();
         let primary = item_id(&p.open_logs);
-        home.extend([p.open_logs, p.open_last, p.pause]);
+        let saving = (item_id(&p.pause), matches!(&p.pause, Item::Action { text, .. } if text.starts_with("Pause")));
+        home.extend([p.open_logs, p.open_last]);
         let tcgkb = p.accounts;
         let settings = p.settings;
         let update = p.update.as_ref().map(|u| match u {
@@ -231,6 +234,7 @@ impl Tray {
             streamer: s.read(|x| x.streamer_mode),
             sign_in: id_of(&b, Action::Account(AccountAction::SignIn)),
             auto_upload: id_of(&b, Action::Account(AccountAction::Auto)).map(|id| (id, auto)),
+            saving,
             last_upload: self.uploads.status().tcgkb_last.filter(|_| auto),
             me: self.win.me.borrow().clone(),
             matches: with_uploads(self.local_matches(), self.win.me.borrow().as_ref().map_or(&[], |m| &m.matches[..])),
@@ -518,6 +522,22 @@ impl View {
                 });
             });
         });
+        // Big pause/resume switches: green while on.
+        ui.horizontal(|ui| {
+            let (id, on) = snap.saving;
+            if power_button(ui, on, "Saving matches", "Battle logs are written when a match ends").clicked() {
+                self.click(snap, id);
+            }
+            match snap.auto_upload {
+                Some((id, on)) => {
+                    if power_button(ui, on, "Uploading to tcgkb", "Saved matches go to your tcgkb account").clicked() {
+                        self.click(snap, id);
+                    }
+                }
+                None => drop(power_button(ui, false, "Uploading to tcgkb", "Connect tcgkb on the tcgkb page first")),
+            }
+        });
+        ui.add_space(8.0);
         ui.columns(2, |c| {
             self.tcgkb_summary(&mut c[0], snap);
             week_card(&mut c[1], &snap.matches);
@@ -572,12 +592,6 @@ impl View {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.label(RichText::new(&l.count).color(SECONDARY)));
                 });
                 bar(ui, l.progress);
-            }
-            if let Some((id, on)) = snap.auto_upload {
-                ui.add_space(6.0);
-                if toggle(ui, on, "Upload my matches automatically").clicked() {
-                    self.click(snap, id);
-                }
             }
         });
     }
@@ -1243,6 +1257,31 @@ fn button(text: &str, accent: bool) -> egui::Button<'_> {
     } else {
         b
     }
+}
+
+/// A large pause/resume button: green with pause bars while `on`, grey with a play triangle while
+/// paused, and the state under the title. Drawn with shapes, so no font glyph is needed.
+fn power_button(ui: &mut egui::Ui, on: bool, title: &str, detail: &str) -> egui::Response {
+    let size = egui::vec2(((ui.available_width() - ui.spacing().item_spacing.x) / 2.0).max(200.0), 64.0);
+    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+    let hover = response.hovered();
+    let color = if on { GOOD } else { SECONDARY };
+    let p = ui.painter();
+    p.rect(rect, CornerRadius::same(12), if on { GOOD.gamma_multiply(if hover { 0.28 } else { 0.18 }) } else if hover { RAISE } else { CARD }, Stroke::new(1.5, color), egui::StrokeKind::Inside);
+    let c = egui::pos2(rect.left() + 34.0, rect.center().y);
+    p.circle_filled(c, 20.0, color);
+    if on {
+        for dx in [-5.0, 5.0] {
+            p.rect_filled(egui::Rect::from_center_size(egui::pos2(c.x + dx, c.y), egui::vec2(5.0, 16.0)), CornerRadius::same(1), SURFACE);
+        }
+    } else {
+        p.add(egui::Shape::convex_polygon(vec![egui::pos2(c.x - 5.0, c.y - 9.0), egui::pos2(c.x - 5.0, c.y + 9.0), egui::pos2(c.x + 9.0, c.y)], SURFACE, Stroke::NONE));
+    }
+    let x = rect.left() + 66.0;
+    p.text(egui::pos2(x, rect.top() + 12.0), egui::Align2::LEFT_TOP, title, egui::FontId::proportional(15.0), TEXT);
+    let state = if on { "ON · click to pause" } else { "PAUSED · click to resume" };
+    p.text(egui::pos2(x, rect.top() + 34.0), egui::Align2::LEFT_TOP, state, egui::FontId::proportional(12.0), color);
+    response.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(detail)
 }
 
 /// A switch: shows `on` and reports the click; the action itself flips the setting.
