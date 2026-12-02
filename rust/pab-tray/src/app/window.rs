@@ -614,7 +614,7 @@ impl View {
                 .interact(Sense::click())
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                 .on_hover_text(match (&m.sheet, m.web.is_some(), counted) {
-                    (_, _, false) => "Ended before anyone attacked: doesn't count for win rate or Elo. Click: opens it on tcgkb.app",
+                    (_, _, false) => "Conceded on the first turn: doesn't count for win rate or Elo. Click: opens it on tcgkb.app",
                     (Some(_), true, _) => "Played on another PC: opens the match on tcgkb.app",
                     (Some(_), false, _) => "Opens the match on tcgkb.app. Right-click: the battle log on this PC",
                     (None, _, _) => "Opens the battle log",

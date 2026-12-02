@@ -9,6 +9,11 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+### Changed
+
+- A struck-out match is now one someone conceded on the first turn (tcgkb's new rule); the
+  tooltip says so. Games without attacks that lasted longer, AFK and timeouts count.
+
 ## [2.3.0] - 2026-12-02
 
 ### Added

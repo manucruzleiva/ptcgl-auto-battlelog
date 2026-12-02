@@ -147,7 +147,7 @@ pub struct UploadedMatch {
     /// Prize cards this player took (0-6).
     pub prizes: Option<i64>,
     pub mulligans: Option<i64>,
-    /// False for a concede before anyone attacked: listed, but not in the win rate or Elo.
+    /// False for a concede within the first turn: listed, but not in the win rate or Elo.
     pub counted: Option<bool>,
 }
 
