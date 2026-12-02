@@ -86,6 +86,23 @@ namespace PtcglAutoBattleLog.Core
             return byName.Values.OrderByDescending(c => c.Played).ThenBy(c => c.Name, StringComparer.Ordinal).ToList();
         }
 
+        /// <summary>Next to plugin-status.json; the TCGKB Client shows it in its Rival page.</summary>
+        public const string FileName = "rival-cards.txt";
+
+        /// <summary>
+        /// The file the client reads: the rival's name, then one "count TAB name" line per card
+        /// (0 = only seen). Plain text, so neither side needs JSON for it.
+        /// </summary>
+        public static string ToText(string rival, List<RivalCard> cards)
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append(Clean(rival)).Append('\n');
+            foreach (var c in cards) sb.Append(c.Played).Append('\t').Append(Clean(c.Name)).Append('\n');
+            return sb.ToString();
+        }
+
+        private static string Clean(string s) => (s ?? "").Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' ');
+
         private static IEnumerable<string> Lines(string log)
         {
             return string.IsNullOrEmpty(log) ? Enumerable.Empty<string>() : log.Split('\n').Select(l => l.TrimEnd('\r'));

@@ -154,6 +154,7 @@ namespace PtcglAutoBattleLog
         private Func<bool> _trackerOn = () => false;
         private Func<KeyboardShortcut> _trackerKey = () => KeyboardShortcut.Empty;
         private bool _trackerHidden;
+        private bool _rivalFileWarned;
         private int _trackerTick;
         private List<RivalCard> _rivalCards = new List<RivalCard>();
         private string _rivalMatch;
@@ -256,15 +257,36 @@ namespace PtcglAutoBattleLog
             }
         }
 
+        /// <summary>Also runs with the in-game panel off or hidden: the client's Rival page reads the same list.</summary>
         private void TrackRival()
         {
-            if (!_watcher.InMatch || !_trackerOn() || _trackerHidden) return;
+            if (!_watcher.InMatch) return;
             var match = _watcher.Current;
             if (match.MatchId != _rivalMatch) { _rivalMatch = match.MatchId; _rivalCards = new List<RivalCard>(); _trackerTick = 0; }
             if (_trackerTick++ % TrackerEvery != 0) return;
             var log = _api.ExportBattleLog(false);
             var rival = RivalCards.RivalIn(log, match.OpponentName, match.MyName);
-            if (rival != null) _rivalCards = RivalCards.Parse(log, rival);
+            if (rival == null) return;
+            _rivalCards = RivalCards.Parse(log, rival);
+            WriteRivalFile(rival);
+        }
+
+        /// <summary>Rewritten every refresh, even unchanged: its time tells the client the match is still live.</summary>
+        private void WriteRivalFile(string rival)
+        {
+            if (_status == null) return;
+            var path = Path.Combine(Path.GetDirectoryName(_status.Path), RivalCards.FileName);
+            try
+            {
+                File.WriteAllText(path + ".tmp", RivalCards.ToText(rival, _rivalCards), new System.Text.UTF8Encoding(false));
+                if (File.Exists(path)) File.Replace(path + ".tmp", path, null);
+                else File.Move(path + ".tmp", path);
+            }
+            catch (Exception e)
+            {
+                if (!_rivalFileWarned) Plugin.Log.LogWarning("rival cards not written: " + e.Message);
+                _rivalFileWarned = true;
+            }
         }
 
         private void Update()
