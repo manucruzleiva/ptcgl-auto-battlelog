@@ -8,12 +8,12 @@ use crate::app::accounts::AccountAction;
 use crate::win::popup::Item;
 use crate::win::shell;
 use crate::{lock, log, status_icons, VERSION};
-use chrono::{Duration as Days, Local, NaiveDateTime};
+use chrono::{DateTime, Duration as Days, Local, NaiveDateTime};
 use eframe::egui::{self, Color32, CornerRadius, Frame, Margin, RichText, Sense, Stroke};
 use pab_core::daemon_monitor::TrayHealth;
 use pab_core::ladder_status::{LadderStatus, DISPUTED};
 use pab_core::log_file_name;
-use pab_core::tcgkb::{Account, Accounts};
+use pab_core::tcgkb::{self, Account, Accounts, UploadedMatch};
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -38,14 +38,20 @@ const TRACK: Color32 = Color32::from_rgb(0x2C, 0x34, 0x40);
 const GOOD: Color32 = Color32::from_rgb(0x56, 0xD3, 0x64);
 const BAD: Color32 = Color32::from_rgb(0xF4, 0x70, 0x67);
 
-/// A battle log in the logs folder, from its file name.
+/// A battle log in the logs folder, from its file name, or a match uploaded from another PC.
 #[derive(Clone)]
 pub(super) struct Match {
     result: &'static str,
     opponent: Option<String>,
     local_time: NaiveDateTime,
     path: PathBuf,
+    /// The tcgkb log id of an upload with no file here, usually played on another PC (it opens on
+    /// tcgkb.app); None for a file here.
+    web: Option<String>,
 }
+
+/// How far apart this PC's file name and tcgkb's end time of one match may be.
+const SAME_MATCH_SECONDS: i64 = 120;
 
 /// What the window shows, made on the tray thread.
 struct Snapshot {
@@ -210,7 +216,7 @@ impl Tray {
             auto_upload: id_of(&b, Action::Account(AccountAction::TcgkbAuto)).map(|id| (id, auto)),
             last_upload: self.uploads.status().tcgkb_last.filter(|_| auto),
             me: self.win.me.borrow().clone(),
-            matches: self.local_matches(),
+            matches: with_uploads(self.local_matches(), self.win.me.borrow().as_ref().map_or(&[], |m| &m.matches[..])),
             tcgkb,
             settings,
             updates,
@@ -234,7 +240,7 @@ impl Tray {
                 .filter_map(|e| {
                     let path = e.path();
                     let n = log_file_name::parse(path.file_name()?.to_str()?)?;
-                    Some(Match { result: n.result, opponent: n.opponent, local_time: n.local_time, path })
+                    Some(Match { result: n.result, opponent: n.opponent, local_time: n.local_time, path, web: None })
                 })
                 .collect(),
             Err(e) => {
@@ -247,6 +253,28 @@ impl Tray {
         *self.win.matches.borrow_mut() = Some((folder, time, list.clone()));
         list
     }
+}
+
+/// The logs on this PC plus the matches uploaded from other PCs, newest first. An upload is this
+/// PC's when a file here has its result and ended within two minutes of it (the file is named at the
+/// match's end, in this PC's time).
+// shortcut: matched by time and result, not the seal's matchId (no file reads); exact enough for one player.
+fn with_uploads(local: Arc<Vec<Match>>, uploads: &[UploadedMatch]) -> Arc<Vec<Match>> {
+    let here = |r: &'static str, t: NaiveDateTime| local.iter().any(|m| m.result == r && (m.local_time - t).num_seconds().abs() <= SAME_MATCH_SECONDS);
+    let others: Vec<Match> = uploads
+        .iter()
+        .filter_map(|u| {
+            let result = *log_file_name::RESULTS.iter().find(|r| **r == u.result)?;
+            let local_time = DateTime::parse_from_rfc3339(&u.ended_utc).ok()?.with_timezone(&Local).naive_local();
+            (!here(result, local_time)).then(|| Match { result, opponent: u.opponent_name.clone(), local_time, path: PathBuf::new(), web: Some(u.id.clone()) })
+        })
+        .collect();
+    if others.is_empty() {
+        return local;
+    }
+    let mut all: Vec<Match> = local.iter().cloned().chain(others).collect();
+    all.sort_by_key(|m| std::cmp::Reverse(m.local_time));
+    Arc::new(all)
 }
 
 fn item_id(item: &Item) -> u32 {
@@ -521,16 +549,22 @@ impl View {
                     ui.add(egui::Label::new(m.opponent.as_deref().map_or_else(|| "Unknown opponent".to_string(), |o| format!("vs {o}"))).selectable(false).truncate());
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.add(egui::Label::new(RichText::new(when(m.local_time, now)).color(SECONDARY)).selectable(false));
+                        if m.web.is_some() {
+                            ui.add(egui::Label::new(RichText::new("from tcgkb").small().color(SECONDARY)).selectable(false));
+                        }
                     });
                 })
                 .response
                 .interact(Sense::click())
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .on_hover_text("Opens the battle log");
+                .on_hover_text(if m.web.is_some() { "Not on this PC (played on another one): opens the match on tcgkb.app" } else { "Opens the battle log" });
             if row.clicked() {
-                let path = m.path.clone();
+                let (path, web) = (m.path.clone(), m.web.clone());
                 self.run(move |_| {
-                    shell::open_text(&path);
+                    match web {
+                        Some(id) => drop(shell::open(&format!("{}/matches/{id}", tcgkb::BASE_URL))),
+                        None => drop(shell::open_text(&path)),
+                    }
                 });
             }
         }
@@ -826,7 +860,12 @@ fn week_card(ui: &mut egui::Ui, matches: &[Match]) {
             tile(&mut c[2], &won.to_string(), "victories", TEXT);
         });
         ui.add_space(8.0);
-        let note = if matches.is_empty() { "From the battle logs on this PC.".to_string() } else { format!("{} battle logs on this PC in all.", matches.len()) };
+        let here = matches.iter().filter(|m| m.web.is_none()).count();
+        let note = match (here, matches.len() - here) {
+            (0, 0) => "From the battle logs on this PC.".to_string(),
+            (n, 0) => format!("{n} battle logs on this PC in all."),
+            (n, o) => format!("{n} battle logs on this PC, plus {o} recent matches from tcgkb."),
+        };
         ui.label(RichText::new(note).color(SECONDARY));
     });
 }
@@ -862,11 +901,25 @@ mod tests {
 
     #[test]
     fn week_counts_the_last_seven_days() {
-        let m = |r: &'static str, t: &str| Match { result: r, opponent: None, local_time: at(t), path: PathBuf::new() };
+        let m = |r: &'static str, t: &str| Match { result: r, opponent: None, local_time: at(t), path: PathBuf::new(), web: None };
         let now = at("2026-11-25 18:00");
         let list = [m("VICTORY", "2026-11-25 10:00"), m("DEFEAT", "2026-11-24 10:00"), m("VICTORY", "2026-11-20 10:00"), m("NO-RESULT", "2026-11-20 11:00"), m("VICTORY", "2026-11-01 10:00")];
         assert_eq!(week(&list, now), (4, Some(67), 2));
         assert_eq!(week(&[], now), (0, None, 0));
+    }
+
+    #[test]
+    fn uploads_from_other_pcs_join_the_local_logs() {
+        let file = |r: &'static str, t: &str| Match { result: r, opponent: None, local_time: at(t), path: PathBuf::new(), web: None };
+        let utc = |t: &str| at(t).and_local_timezone(Local).unwrap().with_timezone(&chrono::Utc).to_rfc3339();
+        let up = |id: &str, r: &str, t: &str| UploadedMatch { id: id.into(), match_id: id.into(), ended_utc: utc(t), result: r.into(), opponent_name: Some("Gary".into()) };
+        let local = Arc::new(vec![file("VICTORY", "2026-12-01 20:00"), file("DEFEAT", "2026-12-01 19:00")]);
+        assert!(Arc::ptr_eq(&with_uploads(local.clone(), &[]), &local));
+        // 20:01 is the 20:00 file; the 19:00 upload won where this PC's log lost, so it is another match
+        let all = with_uploads(local.clone(), &[up("a", "VICTORY", "2026-12-01 20:01"), up("b", "VICTORY", "2026-12-01 19:00"), up("c", "DEFEAT", "2026-12-01 21:00"), up("d", "??", "2026-12-01 22:00")]);
+        let ids: Vec<_> = all.iter().map(|m| m.web.as_deref()).collect();
+        assert_eq!(ids, [Some("c"), None, None, Some("b")]);
+        assert_eq!(all[0].opponent.as_deref(), Some("Gary"));
     }
 
     #[test]
