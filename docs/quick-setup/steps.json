@@ -12,7 +12,7 @@
     "zh"
   ],
   "defaultLanguage": "en",
-  "baseUrl": "https://raw.githubusercontent.com/manucruzleiva/ptcgl-auto-battlelog/main/docs/quick-setup/",
+  "baseUrl": "https://raw.githubusercontent.com/manucruzleiva/tcgkb-client/main/docs/quick-setup/",
   "imagePath": "images/{lang}/{step}.png",
   "ui": {
     "progress": {
@@ -245,15 +245,15 @@
         "zh": "下载并打开 TCGKB Client"
       },
       "body": {
-        "en": "Download PtcglAutoBattleLog.exe and double-click it. Windows may show a blue warning because the app is new: click “More info”, then “Run anyway”.",
-        "es": "Descarga PtcglAutoBattleLog.exe y haz doble clic. Windows puede mostrar un aviso azul porque la app es nueva: toca “More info” y luego “Run anyway”.",
-        "pt": "Baixe o PtcglAutoBattleLog.exe e clique duas vezes. O Windows pode mostrar um aviso azul porque o app é novo: clique em “More info” e depois em “Run anyway”.",
-        "fr": "Téléchargez PtcglAutoBattleLog.exe et double-cliquez dessus. Windows peut afficher un avertissement bleu car l'app est récente : cliquez sur “More info”, puis sur “Run anyway”.",
-        "de": "Lade PtcglAutoBattleLog.exe herunter und doppelklicke darauf. Windows zeigt eventuell eine blaue Warnung, weil die App neu ist: klicke auf “More info” und dann auf “Run anyway”.",
-        "it": "Scarica PtcglAutoBattleLog.exe e fai doppio clic. Windows potrebbe mostrare un avviso blu perché l'app è nuova: clicca su “More info” e poi su “Run anyway”.",
-        "ja": "PtcglAutoBattleLog.exe をダウンロードしてダブルクリックします。新しいアプリのため Windows が青い警告を出すことがあります。“More info”、続いて “Run anyway” をクリックしてください。",
-        "ko": "PtcglAutoBattleLog.exe를 다운로드하고 더블 클릭하세요. 새 앱이라 Windows에서 파란 경고가 표시될 수 있습니다. “추가 정보”를 누른 뒤 “실행”을 누르세요.",
-        "zh": "下载 PtcglAutoBattleLog.exe 并双击打开。由于应用较新，Windows 可能会显示蓝色警告：点击“更多信息”，然后点击“仍要运行”。"
+        "en": "Download TCGKB-Client.exe and double-click it. Windows may show a blue warning because the app is new: click “More info”, then “Run anyway”.",
+        "es": "Descarga TCGKB-Client.exe y haz doble clic. Windows puede mostrar un aviso azul porque la app es nueva: toca “More info” y luego “Run anyway”.",
+        "pt": "Baixe o TCGKB-Client.exe e clique duas vezes. O Windows pode mostrar um aviso azul porque o app é novo: clique em “More info” e depois em “Run anyway”.",
+        "fr": "Téléchargez TCGKB-Client.exe et double-cliquez dessus. Windows peut afficher un avertissement bleu car l'app est récente : cliquez sur “More info”, puis sur “Run anyway”.",
+        "de": "Lade TCGKB-Client.exe herunter und doppelklicke darauf. Windows zeigt eventuell eine blaue Warnung, weil die App neu ist: klicke auf “More info” und dann auf “Run anyway”.",
+        "it": "Scarica TCGKB-Client.exe e fai doppio clic. Windows potrebbe mostrare un avviso blu perché l'app è nuova: clicca su “More info” e poi su “Run anyway”.",
+        "ja": "TCGKB-Client.exe をダウンロードしてダブルクリックします。新しいアプリのため Windows が青い警告を出すことがあります。“More info”、続いて “Run anyway” をクリックしてください。",
+        "ko": "TCGKB-Client.exe를 다운로드하고 더블 클릭하세요. 새 앱이라 Windows에서 파란 경고가 표시될 수 있습니다. “추가 정보”를 누른 뒤 “실행”을 누르세요.",
+        "zh": "下载 TCGKB-Client.exe 并双击打开。由于应用较新，Windows 可能会显示蓝色警告：点击“更多信息”，然后点击“仍要运行”。"
       },
       "tip": {
         "en": "Don't run it as administrator: TCGKB Client installs for your user only.",
@@ -278,7 +278,7 @@
         "zh": "带有“仍要运行”按钮的蓝色 Windows SmartScreen 警告"
       },
       "cta": {
-        "href": "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/latest/download/PtcglAutoBattleLog.exe",
+        "href": "https://github.com/manucruzleiva/tcgkb-client/releases/latest/download/TCGKB-Client.exe",
         "label": {
           "en": "Download TCGKB Client for Windows",
           "es": "Descargar TCGKB Client para Windows",

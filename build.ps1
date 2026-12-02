@@ -1,12 +1,13 @@
 <#
 .SYNOPSIS
-    Tests, builds and packages PTCGL Auto Battle Log into dist\ (Windows twin of build.sh).
+    Tests, builds and packages TCGKB Client into dist\ (Windows twin of build.sh).
 
 .DESCRIPTION
     Same steps as build.sh, which CI and releases use: fetch and verify BepInEx, run the plugin core
     tests and the tray logic tests, check the plugin's sealed sample logs with tools\verify_log.py
-    (and that tampered copies fail), build PtcglAutoBattleLog.exe, and write dist\:
-    PtcglAutoBattleLog.exe, PtcglAutoBattleLog-portable.zip, update.json, SHA256SUMS.txt.
+    (and that tampered copies fail), build TCGKB-Client.exe, and write dist\:
+    TCGKB-Client.exe (also as PtcglAutoBattleLog.exe, for versions before 2.3),
+    TCGKB-Client-portable.zip, update.json, SHA256SUMS.txt.
 
     Needs the .NET 8 SDK that global.json pins. Python 3.8+ (py -3, python3 or python) runs the seal cross-check and
     writes update.json / SHA256SUMS.txt; without it those steps are skipped with a warning.
@@ -38,8 +39,10 @@ $BepInExSha256 = '41a089e5b1b1f0713b331346baf6677b1184c69eabebf51101097954e854c7
 $BepInExZip = "BepInEx_win_x64_$BepInExVersion.zip"
 $BepInExUrl = "https://github.com/BepInEx/BepInEx/releases/download/v$BepInExVersion/$BepInExZip"
 
-$ExeName = 'PtcglAutoBattleLog.exe'
-$PortableZip = 'PtcglAutoBattleLog-portable.zip'
+$ExeName = 'TCGKB-Client.exe'
+$LegacyExeName = 'PtcglAutoBattleLog.exe'   # also the C# tray's assembly name
+$PortableZip = 'TCGKB-Client-portable.zip'
+$LegacyRepo = if ($env:LEGACY_REPO_NAME) { $env:LEGACY_REPO_NAME } else { 'ptcgl-auto-battlelog' }
 $SealSeparator = "`n`n-----BEGIN PTCGL-ABL SEAL v"   # any seal version (docs/LOG-SEAL.md §2)
 
 $Root = $PSScriptRoot
@@ -176,7 +179,7 @@ try {
     if (-not (Get-Command $Dotnet -ErrorAction SilentlyContinue)) { throw "'$Dotnet' not found: install the .NET 8 SDK or set DOTNET" }
     $script:Python = Find-Python
 
-    Write-Host "PTCGL Auto Battle Log v$Version - updates from github.com/$owner/$repo"
+    Write-Host "TCGKB Client v$Version - updates from github.com/$owner/$repo"
     # global.json pins the exact SDK (rollForward: disable): the same commit then builds the same exe.
     $sdkPinned = ((Get-Content -LiteralPath (P $Root 'global.json') -Raw) | ConvertFrom-Json).sdk.version
     if ((Invoke-Tool $Dotnet @('--version') -AllowFailure) -ne 0) {
@@ -298,7 +301,7 @@ try {
         Write-Step "Building $ExeName v$Version (plugin embedded)"
         Invoke-Tool $Dotnet @('build', (P $Root 'src' 'Tray' 'PtcglAutoBattleLog.Tray.csproj'), '-c', 'Release', '-nologo',
             "-p:Version=$Version", "-p:RepoOwner=$owner", "-p:RepoName=$repo") | Out-Null
-        $exe = P $Root 'src' 'Tray' 'bin' 'Release' $ExeName
+        $exe = P $Root 'src' 'Tray' 'bin' 'Release' $LegacyExeName
         if (-not (Test-Path -LiteralPath $exe)) { throw "$exe was not produced" }
         # The BepInEx zip is embedded, so a smaller exe means the payload is missing.
         if ((Get-Item -LiteralPath $exe).Length -le (Get-Item -LiteralPath $zipPath).Length) { throw "$exe is too small to contain its payload" }
@@ -325,6 +328,7 @@ try {
     New-Item -ItemType Directory -Path $dist | Out-Null
     $distExe = P $dist $ExeName
     Copy-Item -LiteralPath $exe -Destination $distExe
+    Copy-Item -LiteralPath $exe -Destination (P $dist $LegacyExeName)
 
     # Same inputs, same zip: fixed timestamps (the HEAD commit's), fixed order.
     $epoch = $env:SOURCE_DATE_EPOCH
@@ -354,11 +358,11 @@ try {
     try {
         $zip = New-Object IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Create)
         $files = @(
-            @{ Name = 'PtcglAutoBattleLog/PtcglAutoBattleLog.exe'; Data = [IO.File]::ReadAllBytes($distExe) },
-            @{ Name = 'PtcglAutoBattleLog/portable.txt'; Data = $utf8.GetBytes($note) },
-            @{ Name = 'PtcglAutoBattleLog/LICENSE.txt'; Data = (Get-NotepadText 'LICENSE') },
-            @{ Name = 'PtcglAutoBattleLog/THIRD-PARTY-NOTICES.txt'; Data = (Get-NotepadText 'THIRD-PARTY-NOTICES.md') },
-            @{ Name = 'PtcglAutoBattleLog/licenses/LGPL-2.1.txt'; Data = (Get-NotepadText (P 'licenses' 'LGPL-2.1.txt')) }
+            @{ Name = 'TCGKB-Client/TCGKB-Client.exe'; Data = [IO.File]::ReadAllBytes($distExe) },
+            @{ Name = 'TCGKB-Client/portable.txt'; Data = $utf8.GetBytes($note) },
+            @{ Name = 'TCGKB-Client/LICENSE.txt'; Data = (Get-NotepadText 'LICENSE') },
+            @{ Name = 'TCGKB-Client/THIRD-PARTY-NOTICES.txt'; Data = (Get-NotepadText 'THIRD-PARTY-NOTICES.md') },
+            @{ Name = 'TCGKB-Client/licenses/LGPL-2.1.txt'; Data = (Get-NotepadText (P 'licenses' 'LGPL-2.1.txt')) }
         )
         foreach ($f in $files) {
             # Stored, like build.sh: the bytes do not depend on a compressor's version.
@@ -375,12 +379,12 @@ try {
     if ($script:Python) {
         Write-Step 'Release manifest: dist\update.json, dist\SHA256SUMS.txt'
         Invoke-Python @((P $Root 'tools' 'make-manifest.py'), '--version', $Version, '--tag', "v$Version",
-            '--owner', $owner, '--repo', $repo, '--exe', $distExe, '--portable-zip', $zipOut, '--out', $dist) | Out-Null
+            '--owner', $owner, '--repo', $repo, '--exe', $distExe, '--portable-zip', $zipOut, '--legacy-repo', $LegacyRepo, '--out', $dist) | Out-Null
     }
 
     Close-Group
     Write-Host ''
-    Write-Host "Done: PTCGL Auto Battle Log v$Version (updates from github.com/$owner/$repo)" -ForegroundColor Green
+    Write-Host "Done: TCGKB Client v$Version (updates from github.com/$owner/$repo)" -ForegroundColor Green
     foreach ($f in Get-ChildItem -LiteralPath $dist -File) { Write-Host ('  {0,-40} {1,10} bytes' -f ('dist\' + $f.Name), $f.Length) }
     if (-not $script:Python) { Write-Warning 'dist\ has no update.json / SHA256SUMS.txt and the seal cross-check did not run (no Python 3.8+).' }
 }

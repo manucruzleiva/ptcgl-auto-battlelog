@@ -8,8 +8,8 @@ use pab_core::hashing::{sha256, to_hex};
 use pab_core::update::*;
 
 const OWNER: &str = "manucruzleiva";
-const REPO: &str = "ptcgl-auto-battlelog";
-const GOOD_URL: &str = "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/PtcglAutoBattleLog.exe";
+const REPO: &str = "tcgkb-client";
+const GOOD_URL: &str = "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/TCGKB-Client.exe";
 
 fn contract_manifest() -> String {
     format!(
@@ -17,10 +17,10 @@ fn contract_manifest() -> String {
   "version": "1.2.0",
   "tag": "v1.2.0",
   "releasedUtc": "2026-11-01T12:00:00Z",
-  "notesUrl": "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/tag/v1.2.0",
+  "notesUrl": "https://github.com/manucruzleiva/tcgkb-client/releases/tag/v1.2.0",
   "assets": [
     {{
-      "name": "PtcglAutoBattleLog.exe",
+      "name": "TCGKB-Client.exe",
       "url": "{GOOD_URL}",
       "size": 812345,
       "sha256": "{}"
@@ -102,47 +102,47 @@ fn versions() {
 #[test]
 fn trusted_urls() {
     let c = checker("1.1.0");
-    assert_eq!(c.manifest_url, "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/latest/download/update.json");
+    assert_eq!(c.manifest_url, "https://github.com/manucruzleiva/tcgkb-client/releases/latest/download/update.json");
     for bad in ["", "a/b", "evil.com/x", "..", ".", "o?x", "o#x", "o@x", "o x", "o\\x", "ö"] {
         assert!(UpdateChecker::new(bad, REPO, "1.0.0").is_err() && UpdateChecker::new(OWNER, bad, "1.0.0").is_err(), "{bad}");
     }
     for good in [
         GOOD_URL,
-        "https://github.com/ManuCruzLeiva/PTCGL-Auto-BattleLog/releases/download/v1.2.0/PtcglAutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/update.json",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/1.2.0/PtcglAutoBattleLog.exe",
+        "https://github.com/ManuCruzLeiva/TCGKB-Client/releases/download/v1.2.0/TCGKB-Client.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/update.json",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/1.2.0/TCGKB-Client.exe",
     ] {
         assert!(c.is_trusted_asset_url(good), "{good}");
     }
-    const P: &str = "/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/PtcglAutoBattleLog.exe";
+    const P: &str = "/manucruzleiva/tcgkb-client/releases/download/v1.2.0/TCGKB-Client.exe";
     let mut bad: Vec<String> = [
-        "", " ", "not a url", P, "file:///C:/PtcglAutoBattleLog.exe",
-        "https://github.com/someone/ptcgl-auto-battlelog/releases/download/v1.2.0/PtcglAutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog-fork/releases/download/v1.2.0/PtcglAutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelo/releases/download/v1.2.0/PtcglAutoBattleLog.exe",
-        "https://github.com/evil/repo/releases/download/../../../manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/PtcglAutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/../../../../evil/x/releases/download/v1/x.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/../../../../evil.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/./v1.2.0/PtcglAutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/%2e%2e/%2e%2e/evil/x.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/..%2F..%2Fevil.exe",
-        "https://github.com/manucruzleiva%2Fptcgl-auto-battlelog/releases/download/v1.2.0/PtcglAutoBattleLog.exe",
-        "https://github.com\\manucruzleiva\\ptcgl-auto-battlelog\\releases\\download\\v1.2.0\\PtcglAutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/latest/download/PtcglAutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/tag/v1.2.0",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/archive/refs/tags/v1.2.0.zip",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/Releases/Download/v1.2.0/PtcglAutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/PtcglAutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/sub/PtcglAutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/PtcglAutoBattleLog.exe/",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/.../PtcglAutoBattleLog.exe",
-        "https://github.com//manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/PtcglAutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/PtcglAutoBattleLog.exe;.txt",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/Ptcgl AutoBattleLog.exe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/PtcglAutoBattleLog.\u{e9}xe",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.2.0/Ptcgl\tAutoBattleLog.exe",
+        "", " ", "not a url", P, "file:///C:/TCGKB-Client.exe",
+        "https://github.com/someone/tcgkb-client/releases/download/v1.2.0/TCGKB-Client.exe",
+        "https://github.com/manucruzleiva/tcgkb-client-fork/releases/download/v1.2.0/TCGKB-Client.exe",
+        "https://github.com/manucruzleiva/tcgkb-clien/releases/download/v1.2.0/TCGKB-Client.exe",
+        "https://github.com/evil/repo/releases/download/../../../manucruzleiva/tcgkb-client/releases/download/v1.2.0/TCGKB-Client.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/../../../../evil/x/releases/download/v1/x.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/../../../../evil.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/./v1.2.0/TCGKB-Client.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/%2e%2e/%2e%2e/evil/x.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/..%2F..%2Fevil.exe",
+        "https://github.com/manucruzleiva%2Ftcgkb-client/releases/download/v1.2.0/TCGKB-Client.exe",
+        "https://github.com\\manucruzleiva\\tcgkb-client\\releases\\download\\v1.2.0\\TCGKB-Client.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/latest/download/TCGKB-Client.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/tag/v1.2.0",
+        "https://github.com/manucruzleiva/tcgkb-client/archive/refs/tags/v1.2.0.zip",
+        "https://github.com/manucruzleiva/tcgkb-client/Releases/Download/v1.2.0/TCGKB-Client.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/TCGKB-Client.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/sub/TCGKB-Client.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/TCGKB-Client.exe/",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/.../TCGKB-Client.exe",
+        "https://github.com//manucruzleiva/tcgkb-client/releases/download/v1.2.0/TCGKB-Client.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/TCGKB-Client.exe;.txt",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/Ptcgl AutoBattleLog.exe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/PtcglAutoBattleLog.\u{e9}xe",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.2.0/Ptcgl\tAutoBattleLog.exe",
     ].iter().map(|s| s.to_string()).collect();
     for prefix in ["github.com", "//github.com", "https:github.com", "https:/github.com", "http://github.com", "ftp://github.com", "HTTPS://github.com",
                    "https://GitHub.com", "https://github.com.", "https://www.github.com", "https://api.github.com", "https://github.com.evil.com",
@@ -213,7 +213,7 @@ fn download() {
     let mut asset = asset_for(&exe, GOOD_URL);
     asset.sha256 = asset.sha256.map(|s| s.to_ascii_uppercase());
     let final_path = c.download(&asset, &dir, &mut serve(exe.clone(), exe.len() as u64, None), &never).unwrap();
-    assert_eq!(final_path, dir.join("PtcglAutoBattleLog-1.2.0.exe"));
+    assert_eq!(final_path, dir.join("TCGKB-Client-1.2.0.exe"));
     assert_eq!(std::fs::read(&final_path).unwrap(), exe);
     assert!(clean());
     let again = c.download(&asset_for(&exe, GOOD_URL), &dir, &mut serve(exe.clone(), exe.len() as u64, None), &never).unwrap();
@@ -233,7 +233,7 @@ fn download() {
     let mut tampered = exe.clone();
     tampered[100] ^= 1;
     refused("hash mismatch", asset_for(&exe, GOOD_URL), tampered, exe.len() as u64, true, "SHA-256");
-    refused("untrusted URL", asset_for(&exe, "https://evil.com/PtcglAutoBattleLog.exe"), exe.clone(), exe.len() as u64, false, "untrusted");
+    refused("untrusted URL", asset_for(&exe, "https://evil.com/TCGKB-Client.exe"), exe.clone(), exe.len() as u64, false, "untrusted");
     refused("redirect-looking URL", asset_for(&exe, "https://github.com@evil.com/x.exe"), exe.clone(), exe.len() as u64, false, "");
     for size in [MAX_ASSET_BYTES + 1, 0, -5] {
         let mut a = asset_for(&exe, GOOD_URL);
@@ -246,7 +246,7 @@ fn download() {
         a.sha256 = sha;
         refused("bad sha256", a, exe.clone(), exe.len() as u64, false, "");
     }
-    for name in [None, Some(""), Some(".."), Some("../PtcglAutoBattleLog.exe"), Some("..\\PtcglAutoBattleLog.exe"), Some("sub/x.exe"), Some("C:x.exe"), Some(".exe")] {
+    for name in [None, Some(""), Some(".."), Some("../TCGKB-Client.exe"), Some("..\\TCGKB-Client.exe"), Some("sub/x.exe"), Some("C:x.exe"), Some(".exe")] {
         let mut a = asset_for(&exe, GOOD_URL);
         a.name = name.map(String::from);
         refused("unsafe name", a, exe.clone(), exe.len() as u64, false, "");
@@ -264,17 +264,17 @@ fn download() {
     assert!(matches!(e, UpdateError::Io(_)) && clean());
 
     // A stale .partial from a crash is overwritten, not appended to.
-    std::fs::write(dir.join("PtcglAutoBattleLog-1.2.0.exe.partial"), "stale junk").unwrap();
+    std::fs::write(dir.join("TCGKB-Client-1.2.0.exe.partial"), "stale junk").unwrap();
     let ok2 = c.download(&asset_for(&exe, GOOD_URL), &dir, &mut serve(exe.clone(), exe.len() as u64, None), &never).unwrap();
     assert!(std::fs::read(ok2).unwrap() == exe && clean());
 
     // A tag that is not a version still gets a unique, safe name.
-    let odd = asset_for(&exe, "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/nightly/PtcglAutoBattleLog.exe");
+    let odd = asset_for(&exe, "https://github.com/manucruzleiva/tcgkb-client/releases/download/nightly/TCGKB-Client.exe");
     let odd_path = c.download(&odd, &dir, &mut serve(exe.clone(), exe.len() as u64, None), &never).unwrap();
-    assert_eq!(odd_path.file_name().unwrap().to_string_lossy(), format!("PtcglAutoBattleLog-{}.exe", &odd.sha256.unwrap()[..12]));
-    let beta = asset_for(&exe, "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v2.0.0-beta.1/PtcglAutoBattleLog.exe");
+    assert_eq!(odd_path.file_name().unwrap().to_string_lossy(), format!("TCGKB-Client-{}.exe", &odd.sha256.unwrap()[..12]));
+    let beta = asset_for(&exe, "https://github.com/manucruzleiva/tcgkb-client/releases/download/v2.0.0-beta.1/TCGKB-Client.exe");
     let beta_path = c.download(&beta, &dir, &mut serve(exe.clone(), exe.len() as u64, None), &never).unwrap();
-    assert_eq!(beta_path.file_name().unwrap().to_string_lossy(), "PtcglAutoBattleLog-2.0.0-beta.1.exe");
+    assert_eq!(beta_path.file_name().unwrap().to_string_lossy(), "TCGKB-Client-2.0.0-beta.1.exe");
 }
 
 const RELEASE_LIST: &str = r#"[
@@ -301,7 +301,7 @@ fn fetch_manifest() {
     let asked = Rc::new(RefCell::new(Vec::new()));
     let m = checker("1.1.0").fetch_manifest(false, &mut site("[]", contract_manifest(), asked.clone())).unwrap();
     assert_eq!(m.version, "1.2.0");
-    assert_eq!(asked.borrow().as_slice(), ["https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/latest/download/update.json"]);
+    assert_eq!(asked.borrow().as_slice(), ["https://github.com/manucruzleiva/tcgkb-client/releases/latest/download/update.json"]);
     assert!(checker("1.1.0").is_newer(&m.version, false) && !checker("1.2.0").is_newer(&m.version, false));
 
     let mut bom = b"\xEF\xBB\xBF".to_vec();
@@ -328,8 +328,8 @@ fn fetch_manifest() {
     let bm = checker("1.3.1").fetch_manifest(true, &mut site(RELEASE_LIST, beta_manifest.clone(), asked.clone())).unwrap();
     assert!(bm.version == "1.3.2-beta.10" && checker("1.3.1").is_newer(&bm.version, true) && !checker("1.3.1").is_newer(&bm.version, false));
     assert_eq!(asked.borrow().as_slice(), [
-        "https://api.github.com/repos/manucruzleiva/ptcgl-auto-battlelog/releases?per_page=30",
-        "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/download/v1.3.2-beta.10/update.json",
+        "https://api.github.com/repos/manucruzleiva/tcgkb-client/releases?per_page=30",
+        "https://github.com/manucruzleiva/tcgkb-client/releases/download/v1.3.2-beta.10/update.json",
     ]);
     let e = checker("1.3.1").fetch_manifest(true, &mut site(RELEASE_LIST, contract_manifest(), asked.clone())).unwrap_err();
     assert!(matches!(e, UpdateError::Verification(_)), "an update.json for another version than its tag is refused");

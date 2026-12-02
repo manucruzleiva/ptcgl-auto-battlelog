@@ -14,7 +14,7 @@ use sha2::{Digest, Sha256};
 
 use crate::hashing;
 
-pub const EXE_ASSET_NAME: &str = "PtcglAutoBattleLog.exe";
+pub const EXE_ASSET_NAME: &str = "TCGKB-Client.exe";
 pub const MANIFEST_ASSET_NAME: &str = "update.json";
 pub const MAX_ASSET_BYTES: i64 = 100 * 1024 * 1024;
 pub const MAX_MANIFEST_BYTES: usize = 1024 * 1024;
@@ -168,7 +168,7 @@ impl UpdateChecker {
     }
 
     /// Streams the asset to updates_dir/<name>-<version><ext>.partial, checks size and SHA-256,
-    /// then renames it (PtcglAutoBattleLog-1.2.0.exe) and returns that path. The .partial is
+    /// then renames it (TCGKB-Client-1.2.0.exe) and returns that path. The .partial is
     /// deleted on every failure. `cancelled` is polled between chunks.
     pub fn download(
         &self,

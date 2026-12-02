@@ -107,8 +107,8 @@ fn command_line() {
     assert_eq!(command_line::quote("say \"hi\""), "\"say \\\"hi\\\"\"");
     assert_eq!(command_line::quote("a\\\"b"), "\"a\\\\\\\"b\"");
     assert_eq!(command_line::join(["--updated-from", "1.1.0", "--portable"]), "--updated-from 1.1.0 --portable");
-    assert_eq!(command_line::run_command(r"C:\Users\Ash\AppData\Local\PtcglAutoBattleLog\PtcglAutoBattleLog.exe", false),
-               "\"C:\\Users\\Ash\\AppData\\Local\\PtcglAutoBattleLog\\PtcglAutoBattleLog.exe\" --background");
+    assert_eq!(command_line::run_command(r"C:\Users\Ash\AppData\Local\PtcglAutoBattleLog\TCGKB-Client.exe", false),
+               "\"C:\\Users\\Ash\\AppData\\Local\\PtcglAutoBattleLog\\TCGKB-Client.exe\" --background");
     assert_eq!(command_line::run_command(r"D:\Tools\abl.exe", true), "\"D:\\Tools\\abl.exe\" --background --portable");
     for arg in ["plain", "with space", "trail\\", "trail space\\", "q\"uote", "\\\\server\\share", "a\\\\\"b", ""] {
         assert_eq!(parse_windows_args(&command_line::quote(arg)), [arg], "round trip by Windows rules: {arg}");
@@ -460,12 +460,12 @@ fn tray_log() {
 #[test]
 fn self_update() {
     let tmp = tempfile::tempdir().unwrap();
-    let installed = tmp.path().join("PtcglAutoBattleLog.exe");
-    let old = tmp.path().join("PtcglAutoBattleLog.exe.old");
+    let installed = tmp.path().join("TCGKB-Client.exe");
+    let old = tmp.path().join("TCGKB-Client.exe.old");
     let updates = tmp.path().join("updates");
     fs::create_dir_all(&updates).unwrap();
     let new_exe = |c: &str| {
-        let p = updates.join("PtcglAutoBattleLog-1.2.0.exe");
+        let p = updates.join("TCGKB-Client-1.2.0.exe");
         fs::write(&p, c).unwrap();
         p
     };
@@ -484,7 +484,7 @@ fn self_update() {
 
     assert!(self_update::swap(&updates.join("missing.exe"), &installed).is_err() && read(&installed) == "v1.3" && !old.exists());
     assert!(self_update::swap(&installed, &installed).is_err() && read(&installed) == "v1.3");
-    let fresh = tmp.path().join("fresh").join("PtcglAutoBattleLog.exe");
+    let fresh = tmp.path().join("fresh").join("TCGKB-Client.exe");
     fs::create_dir_all(fresh.parent().unwrap()).unwrap();
     self_update::swap(&new_exe("first"), &fresh).unwrap();
     assert!(read(&fresh) == "first" && !fresh.with_extension("exe.old").exists());

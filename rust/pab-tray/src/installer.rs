@@ -33,6 +33,42 @@ pub fn rename_start_menu_shortcut(paths: &AppPaths) {
     }
 }
 
+/// Before 2.3 the installed exe was PtcglAutoBattleLog.exe, and an older version's updater swaps
+/// the new code into that file. Moves to TCGKB-Client.exe (Run key, Apps & Features, Start menu)
+/// and hands over to it with the same arguments. The new exe deletes this one when it starts.
+pub fn migrate_legacy_exe(session: &Session, args: &[String]) -> i32 {
+    let paths = session.paths();
+    let installed = paths.installed_exe.is_file().then(|| process::product_version(&paths.installed_exe)).flatten();
+    let current = installed.as_deref().is_some_and(|v| v == VERSION || pab_core::update::is_installed_newer(v, VERSION));
+    log::info(&format!("Moving the install from {} to {}", paths.legacy_exe.display(), paths.installed_exe.display()));
+    if !current {
+        if let Err(e) = copy_self(&session.exe_path, &paths) {
+            log::error("Could not move to the new exe name", &e);
+            return 1;
+        }
+    }
+    if registry::is_start_with_windows(&paths.legacy_exe) {
+        if let Err(e) = registry::set_start_with_windows(Some(&session.run_command())) {
+            log::error("Could not update Start with Windows", e);
+        }
+    }
+    if let Err(e) = registry::register_uninstall_entry(&paths) {
+        log::error("Could not update the Apps & Features entry", e);
+    }
+    if let Some(lnk) = start_menu_shortcut().filter(|l| l.is_file()) {
+        if let Err(e) = shell::create_shortcut(&lnk, &paths.installed_exe, Some(&paths.root), SHORTCUT_TEXT, Some(&paths.installed_exe)) {
+            log::error("Could not update the Start menu shortcut", e);
+        }
+    }
+    match std::process::Command::new(&paths.installed_exe).args(args).current_dir(&paths.root).spawn() {
+        Ok(_) => 0,
+        Err(e) => {
+            log::error(&format!("Could not start {}", paths.installed_exe.display()), e);
+            1
+        }
+    }
+}
+
 pub fn desktop_shortcut() -> Option<PathBuf> {
     shell::folder(shell::Folder::Desktop).map(|f| f.join(format!("{LOGS_FOLDER_NAME}.lnk")))
 }

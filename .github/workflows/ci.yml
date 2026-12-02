@@ -52,7 +52,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: PtcglAutoBattleLog-${{ github.sha }}
+          name: TCGKB-Client-${{ github.sha }}
           path: dist/
           if-no-files-found: error
           retention-days: 30
@@ -96,8 +96,8 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: PtcglAutoBattleLog-rust-${{ github.sha }}
-          path: rust/target/release/PtcglAutoBattleLog.exe
+          name: TCGKB-Client-rust-${{ github.sha }}
+          path: rust/target/release/TCGKB-Client.exe
           if-no-files-found: error
           retention-days: 30
 

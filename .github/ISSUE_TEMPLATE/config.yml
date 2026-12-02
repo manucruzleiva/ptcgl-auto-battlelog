@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a security vulnerability
-    url: https://github.com/manucruzleiva/ptcgl-auto-battlelog/security/advisories/new
+    url: https://github.com/manucruzleiva/tcgkb-client/security/advisories/new
     about: Please report security problems privately (see SECURITY.md).

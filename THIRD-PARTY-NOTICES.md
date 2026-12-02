@@ -5,7 +5,7 @@ the third-party software below, which keeps its own license.
 
 ## What is redistributed, and how
 
-`PtcglAutoBattleLog.exe` embeds, as a resource, the official BepInEx release archive
+`TCGKB-Client.exe` embeds, as a resource, the official BepInEx release archive
 **`BepInEx_win_x64_5.4.23.3.zip`**, byte for byte as published by the BepInEx project
 (SHA-256 `41a089e5b1b1f0713b331346baf6677b1184c69eabebf51101097954e854c749`, verified by the build
 scripts), downloaded from

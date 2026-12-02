@@ -3,8 +3,8 @@
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
 [SignPath Foundation](https://signpath.org/).
 
-Released Windows executables (`PtcglAutoBattleLog.exe`, also inside
-`PtcglAutoBattleLog-portable.zip`) are signed once SignPath Foundation accepts the project; until
+Released Windows executables (`TCGKB-Client.exe`, also inside
+`TCGKB-Client-portable.zip`) are signed once SignPath Foundation accepts the project; until
 then releases say they are unsigned. Only files built from this repository's source by
 [`release.yml`](../.github/workflows/release.yml) on GitHub Actions are submitted for signing; nothing
 built on a personal computer is signed. Third-party files keep their own signatures or none

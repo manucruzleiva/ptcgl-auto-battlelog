@@ -80,7 +80,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: unsigned-exe
-          path: dist/PtcglAutoBattleLog.exe
+          path: dist/TCGKB-Client.exe
           if-no-files-found: error
           retention-days: 1
 
@@ -90,7 +90,7 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'ptcgl-auto-battlelog' }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'tcgkb-client' }}
           signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
           wait-for-completion: true
@@ -106,7 +106,7 @@ jobs:
           REPO_OWNER: ${{ github.repository_owner }}
           REPO_NAME: ${{ github.event.repository.name }}
         run: |
-          $signed = Resolve-Path 'signed\PtcglAutoBattleLog.exe'
+          $signed = Resolve-Path 'signed\TCGKB-Client.exe'
           $sig = Get-AuthenticodeSignature -LiteralPath $signed
           if ($sig.Status -ne 'Valid') { throw "SignPath returned an exe whose signature is $($sig.Status): $($sig.StatusMessage)" }
           Write-Host "Signed by $($sig.SignerCertificate.Subject)"
@@ -276,8 +276,10 @@ jobs:
             fi
             echo "## Download"
             echo
-            echo "- **[PtcglAutoBattleLog.exe]($base/releases/download/$TAG/PtcglAutoBattleLog.exe)**: run it to install (no administrator rights). Already installed? The app updates itself."
-            echo "- **[PtcglAutoBattleLog-portable.zip]($base/releases/download/$TAG/PtcglAutoBattleLog-portable.zip)**: the portable version, no installation."
+            echo "- **[TCGKB-Client.exe]($base/releases/download/$TAG/TCGKB-Client.exe)**: run it to install (no administrator rights). Already installed? The app updates itself."
+            echo "- **[TCGKB-Client-portable.zip]($base/releases/download/$TAG/TCGKB-Client-portable.zip)**: the portable version, no installation."
+            echo
+            echo "<sub>PtcglAutoBattleLog.exe is the same file under its old name, for versions before 2.3 to update from.</sub>"
             echo
             if [ "$SIGNED" = true ]; then
               echo "Windows 10/11 only. The exe is code-signed (free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)); SmartScreen may still warn on a new version until it builds reputation: click **More info**, then **Run anyway**. \`SHA256SUMS.txt\` has the files' hashes."
@@ -304,7 +306,7 @@ jobs:
           LATEST: ${{ steps.latest.outputs.latest }}
           PRERELEASE: ${{ steps.tag.outputs.prerelease }}
         run: |
-          assets=(dist/PtcglAutoBattleLog.exe dist/PtcglAutoBattleLog-portable.zip dist/update.json dist/SHA256SUMS.txt)
+          assets=(dist/TCGKB-Client.exe dist/TCGKB-Client-portable.zip dist/PtcglAutoBattleLog.exe dist/update.json dist/SHA256SUMS.txt)
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             # A re-run of this workflow: replace the assets and make sure the release is public (and the
             # latest, unless a higher version has been published since or it is a pre-release).

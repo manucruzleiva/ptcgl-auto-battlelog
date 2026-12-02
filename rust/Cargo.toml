@@ -1,4 +1,4 @@
-# The Rust rewrite of the tray app (PtcglAutoBattleLog.exe). The BepInEx plugin stays in C#:
+# The Rust rewrite of the tray app (TCGKB-Client.exe). The BepInEx plugin stays in C#:
 # BepInEx only loads .NET assemblies inside the game's Mono runtime.
 [workspace]
 resolver = "2"

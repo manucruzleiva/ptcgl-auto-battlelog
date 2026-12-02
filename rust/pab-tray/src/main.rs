@@ -1,4 +1,4 @@
-//! PtcglAutoBattleLog.exe in Rust: the tray app, installer, repair daemon and updater (rust/README.md).
+//! TCGKB-Client.exe in Rust: the tray app, installer, repair daemon and updater (rust/README.md).
 //! Phase 3 in progress: this exe does not replace the C# tray yet.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 // shortcut: the Windows layer lands before the tray that calls it; drop this once phase 3 wires it up.
@@ -45,7 +45,7 @@ pub const REPO_OWNER: &str = match option_env!("PAB_REPO_OWNER") {
 };
 pub const REPO_NAME: &str = match option_env!("PAB_REPO_NAME") {
     Some(v) => v,
-    None => "ptcgl-auto-battlelog",
+    None => "tcgkb-client",
 };
 
 pub fn project_url() -> String {
@@ -128,6 +128,10 @@ fn run() -> i32 {
     if cli.uninstall {
         return uninstaller::run(&session, cli.quiet);
     }
+    let legacy = &session.paths().legacy_exe;
+    if !session.portable() && win::registry::same_path(&exe.to_string_lossy(), &legacy.to_string_lossy()) {
+        return installer::migrate_legacy_exe(&session, &args);
+    }
     if !session.portable() && !win::registry::same_path(&exe.to_string_lossy(), &session.paths().installed_exe.to_string_lossy()) {
         if cli.background {
             log::info("--background from outside the install folder: nothing to do.");
@@ -138,6 +142,14 @@ fn run() -> i32 {
 
     let wait = Duration::from_secs(if cli.updated() { 10 } else if cli.first_run { 5 } else { 0 });
     let single = SingleInstance::acquire(wait);
+    if !session.portable() {
+        // Left by the move from the old exe name; still running for a moment, so retried at every start.
+        for f in [legacy.clone(), legacy.with_extension("exe.old")] {
+            if f.is_file() && std::fs::remove_file(&f).is_ok() {
+                log::info(&format!("Deleted {}", f.display()));
+            }
+        }
+    }
     if !single.owned {
         if single.access_denied {
             log::info("A copy started as administrator is running; this one cannot reach it.");

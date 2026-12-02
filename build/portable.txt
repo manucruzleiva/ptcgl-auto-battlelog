@@ -1,9 +1,9 @@
-PTCGL Auto Battle Log - portable version
+TCGKB Client - portable version
 ========================================
 Version @VERSION@. Project page: @PROJECT_URL@
 
 This file is the portable-mode marker. While a file named portable.txt sits next to
-PtcglAutoBattleLog.exe, the app runs from this folder instead of installing itself:
+TCGKB-Client.exe, the app runs from this folder instead of installing itself:
 
 - Its settings, its log (tray.log) and downloaded updates are kept in the "data" folder next to
   the exe. If this folder cannot be written to, they go to
@@ -18,7 +18,7 @@ Some things cannot be portable, because the mod has to run inside the game:
   %LOCALAPPDATA%\PtcglAutoBattleLog.
 - Battle logs are saved in Documents\PTCGL Battle Logs (or the folder you choose).
 
-If you delete this file, the next start of PtcglAutoBattleLog.exe installs the app normally.
+If you delete this file, the next start of TCGKB-Client.exe installs the app normally.
 
 LICENSE.txt, THIRD-PARTY-NOTICES.txt and licenses\LGPL-2.1.txt are the licenses of this app and of
 BepInEx and the other files it carries (also shown by the tray menu's "Licenses").

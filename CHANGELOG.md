@@ -9,6 +9,15 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+### Changed
+
+- Everything is named TCGKB Client now: the exe is `TCGKB-Client.exe`, the portable download
+  `TCGKB-Client-portable.zip`, and the repository github.com/manucruzleiva/tcgkb-client (old links
+  redirect). An installed app moves itself to the new exe name with this update; Start with
+  Windows, Apps & Features and the Start menu follow it. Settings, battle logs and the tcgkb
+  connection stay where they were. Each release still carries `PtcglAutoBattleLog.exe` (the same
+  file) for older versions to update from.
+
 ### Added
 
 - Help: **Join the Discord** and **Donate (GitHub Sponsors)**.
@@ -416,11 +425,11 @@ First version, never published: the BepInEx plugin, a Spanish PowerShell install
 (`Instalar.bat`, `Desinstalar.bat`) with a hidden watchdog that restored the mod after game
 updates, and Spanish file names and documentation.
 
-[Unreleased]: https://github.com/manucruzleiva/ptcgl-auto-battlelog/compare/v1.5.0...HEAD
-[1.5.0]: https://github.com/manucruzleiva/ptcgl-auto-battlelog/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/manucruzleiva/ptcgl-auto-battlelog/compare/v1.3.1...v1.4.0
-[1.3.2-beta.1]: https://github.com/manucruzleiva/ptcgl-auto-battlelog/compare/v1.3.1...v1.3.2-beta.1
-[1.3.1]: https://github.com/manucruzleiva/ptcgl-auto-battlelog/compare/v1.3.0...v1.3.1
-[1.3.0]: https://github.com/manucruzleiva/ptcgl-auto-battlelog/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/manucruzleiva/ptcgl-auto-battlelog/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/tag/v1.1.0
+[Unreleased]: https://github.com/manucruzleiva/tcgkb-client/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/manucruzleiva/tcgkb-client/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/manucruzleiva/tcgkb-client/compare/v1.3.1...v1.4.0
+[1.3.2-beta.1]: https://github.com/manucruzleiva/tcgkb-client/compare/v1.3.1...v1.3.2-beta.1
+[1.3.1]: https://github.com/manucruzleiva/tcgkb-client/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/manucruzleiva/tcgkb-client/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/manucruzleiva/tcgkb-client/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/manucruzleiva/tcgkb-client/releases/tag/v1.1.0

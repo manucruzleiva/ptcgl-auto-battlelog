@@ -2,7 +2,7 @@
 
 Thanks for helping! Bug reports, fixes and documentation improvements are welcome.
 
-- **Bugs**: open an issue with the [bug report form](https://github.com/manucruzleiva/ptcgl-auto-battlelog/issues/new/choose)
+- **Bugs**: open an issue with the [bug report form](https://github.com/manucruzleiva/tcgkb-client/issues/new/choose)
   and paste the tray menu's **Diagnostics ▸ Copy diagnostic info**. Security problems go through
   [SECURITY.md](SECURITY.md), not public issues.
 - **Changes**: open an issue first for anything bigger than a small fix, so we can agree on the
