@@ -194,6 +194,7 @@ static partial class Program
         Check(BattleLogExporter.Clipboard == "player clipboard", "player's clipboard untouched");
         Check(t.Guard.Begun > 0 && t.Guard.Begun == t.Guard.Ended, "clipboard guard wrapped every export");
         Check(t.Watcher.SavedCount == 1 && t.Watcher.LastSavedPath == f1, "SavedCount and LastSavedPath track the save");
+        Check(t.Watcher.LastSavedText != null && t.Watcher.LastSavedRecord != null && t.Watcher.LastSavedRecord.OpponentName != null, "LastSavedText and LastSavedRecord (for the rival cards file) follow the save");
         Check(t.Watcher.LastSavedUtc == t.T, "LastSavedUtc is the time of the last write");
 
         Console.WriteLine("3. player presses Export on the results screen");

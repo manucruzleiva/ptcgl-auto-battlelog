@@ -9,6 +9,12 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+### Changed
+
+- The rival's cards come at the end of the match: the game hands the battle log over only at
+  game over, so the in-game panel (empty during matches) and its `[Tracker]` settings are gone,
+  and the Rival page shows the last match's list. No more battle log reads during a match.
+
 ## [2.4.0] - 2026-12-02
 
 ### Added

@@ -23,8 +23,6 @@ use std::time::{Duration, Instant, SystemTime};
 const MAX_LISTED_MATCHES: usize = 100;
 /// RivalCards.FileName in the plugin.
 const RIVAL_FILE: &str = "rival-cards.txt";
-/// The plugin rewrites the file every 3 s while a match runs.
-const RIVAL_LIVE: Duration = Duration::from_secs(15);
 const LADDER_URL: &str = "https://tcgkb.app/leaderboard";
 
 // StatusWindow.Palette: dark, with tcgkb's yellow as the accent.
@@ -309,7 +307,8 @@ fn parse_rival(text: &str) -> Option<(&str, Vec<(u32, &str)>)> {
     Some((name, cards))
 }
 
-/// The Rival page: the cards the rival has shown in the current (or last) match.
+/// The Rival page: the cards the rival showed in the last match. The game hands the battle log over
+/// only at game over, so the list appears when a match ends.
 fn rival(ui: &mut egui::Ui, file: &std::path::Path) {
     heading(ui, "Rival");
     ui.ctx().request_repaint_after(Duration::from_secs(2));
@@ -317,18 +316,18 @@ fn rival(ui: &mut egui::Ui, file: &std::path::Path) {
     let parsed = read.as_ref().and_then(|(t, text)| Some((t, parse_rival(text)?)));
     let Some((time, (name, cards))) = parsed else {
         card(ui, |ui| {
-            ui.label("Play a match: the cards your rival shows appear here while you play, refreshed every few seconds.");
+            ui.label("Play a match: when it ends, the cards your rival showed appear here, with how many times each was played.");
         });
         return;
     };
-    let live = time.elapsed().is_ok_and(|e| e < RIVAL_LIVE);
+    let ended = when(DateTime::<Local>::from(*time).naive_local(), Local::now().naive_local());
     card(ui, |ui| {
         ui.horizontal(|ui| {
             ui.label(RichText::new(name).size(18.0).strong());
-            chip(ui, if live { "Live" } else { "Last match" }, live);
+            chip(ui, &format!("Last match · {ended}"), false);
         });
         if cards.is_empty() {
-            ui.label(RichText::new("No cards seen yet.").color(SECONDARY));
+            ui.label(RichText::new("Your rival showed no cards.").color(SECONDARY));
         }
         for (n, c) in cards {
             ui.horizontal(|ui| {
