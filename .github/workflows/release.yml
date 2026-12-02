@@ -226,7 +226,7 @@ jobs:
       # The assets come from the Windows job: the Rust exe, its portable zip, update.json and hashes.
       - name: Use the Rust tray's dist/
         run: rm -rf dist
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: dist-windows
           path: dist
