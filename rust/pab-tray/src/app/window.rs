@@ -21,6 +21,10 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 const MAX_LISTED_MATCHES: usize = 100;
+/// RivalCards.FileName in the plugin.
+const RIVAL_FILE: &str = "rival-cards.txt";
+/// The plugin rewrites the file every 3 s while a match runs.
+const RIVAL_LIVE: Duration = Duration::from_secs(15);
 const LADDER_URL: &str = "https://tcgkb.app/leaderboard";
 
 // StatusWindow.Palette: dark, with tcgkb's yellow as the accent.
@@ -88,6 +92,8 @@ struct Snapshot {
     help: Vec<Item>,
     /// By item id - 1.
     actions: Vec<Action>,
+    /// rival-cards.txt, written by the plugin during a match; read by the Rival page itself.
+    rival_file: PathBuf,
 }
 
 /// The window's side of an open window.
@@ -236,6 +242,7 @@ impl Tray {
             updates,
             help: p.help,
             actions: b.actions,
+            rival_file: s.paths().local_root.join(RIVAL_FILE),
         }
     }
 
@@ -290,6 +297,45 @@ fn with_uploads(local: Arc<Vec<Match>>, uploads: &[UploadedMatch]) -> Arc<Vec<Ma
     }
     all.sort_by_key(|m| std::cmp::Reverse(m.local_time));
     Arc::new(all)
+}
+
+/// rival-cards.txt: the rival's name, then "count TAB name" per card (RivalCards.ToText).
+fn parse_rival(text: &str) -> Option<(&str, Vec<(u32, &str)>)> {
+    let mut lines = text.lines();
+    let name = lines.next().filter(|n| !n.is_empty())?;
+    let cards = lines.filter_map(|l| l.split_once('\t')).filter_map(|(n, c)| Some((n.parse().ok()?, c))).collect();
+    Some((name, cards))
+}
+
+/// The Rival page: the cards the rival has shown in the current (or last) match.
+fn rival(ui: &mut egui::Ui, file: &std::path::Path) {
+    heading(ui, "Rival");
+    ui.ctx().request_repaint_after(Duration::from_secs(2));
+    let read = std::fs::metadata(file).and_then(|m| m.modified()).ok().zip(std::fs::read_to_string(file).ok());
+    let parsed = read.as_ref().and_then(|(t, text)| Some((t, parse_rival(text)?)));
+    let Some((time, (name, cards))) = parsed else {
+        card(ui, |ui| {
+            ui.label("Play a match: the cards your rival shows appear here while you play, refreshed every few seconds.");
+        });
+        return;
+    };
+    let live = time.elapsed().is_ok_and(|e| e < RIVAL_LIVE);
+    card(ui, |ui| {
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(name).size(18.0).strong());
+            chip(ui, if live { "Live" } else { "Last match" }, live);
+        });
+        if cards.is_empty() {
+            ui.label(RichText::new("No cards seen yet.").color(SECONDARY));
+        }
+        for (n, c) in cards {
+            ui.horizontal(|ui| {
+                let count = if n > 0 { format!("{n}×") } else { "seen".into() };
+                ui.add_sized([48.0, 18.0], egui::Label::new(RichText::new(count).color(if n > 0 { ACCENT } else { SECONDARY })));
+                ui.label(c);
+            });
+        }
+    });
 }
 
 fn item_id(item: &Item) -> u32 {
@@ -362,6 +408,7 @@ enum Page {
     Home,
     Matches,
     Tcgkb,
+    Rival,
     Settings,
     Updates,
     Help,
@@ -430,6 +477,7 @@ impl View {
                     Page::Home => self.home(ui, &snap),
                     Page::Matches => self.matches(ui, &snap),
                     Page::Tcgkb => self.tcgkb(ui, &snap),
+                    Page::Rival => rival(ui, &snap.rival_file),
                     Page::Settings => self.items_page(ui, &snap, "Settings", &snap.settings),
                     Page::Updates => self.items_page(ui, &snap, "Updates", &snap.updates),
                     Page::Help => self.items_page(ui, &snap, "Help", &snap.help),
@@ -439,7 +487,7 @@ impl View {
 
     fn nav(&mut self, ui: &mut egui::Ui, snap: &Snapshot) {
         ui.spacing_mut().item_spacing.y = 2.0;
-        for (name, page) in [("Home", Page::Home), ("Matches", Page::Matches), ("tcgkb", Page::Tcgkb), ("Settings", Page::Settings), ("Updates", Page::Updates), ("Help", Page::Help)] {
+        for (name, page) in [("Home", Page::Home), ("Matches", Page::Matches), ("tcgkb", Page::Tcgkb), ("Rival", Page::Rival), ("Settings", Page::Settings), ("Updates", Page::Updates), ("Help", Page::Help)] {
             let b = egui::Button::selectable(self.page == page, RichText::new(name).size(15.0)).min_size(egui::vec2(ui.available_width(), 36.0));
             if ui.add(b).clicked() {
                 self.page = page;
@@ -1014,6 +1062,14 @@ mod tests {
         // The 20:00 file here gets the tcgkb sheet of upload "a"
         assert_eq!(all[1].sheet.as_ref().map(|s| (s.id.as_str(), s.turns)), Some(("a", Some(9))));
         assert!(all[2].sheet.is_none());
+    }
+
+    #[test]
+    fn rival_file_reads_like_the_plugin_writes_it() {
+        let (name, cards) = parse_rival("Gary\n2\tFroakie\n0\tRare Candy\nbroken\n").unwrap();
+        assert_eq!(name, "Gary");
+        assert_eq!(cards, [(2, "Froakie"), (0, "Rare Candy")]);
+        assert!(parse_rival("").is_none());
     }
 
     #[test]
