@@ -502,7 +502,9 @@ impl View {
             week_card(&mut c[1], &snap.matches);
         });
         card(ui, |ui| {
+            // A row as tall as the button, and a gap under it, so "See all" stays clear of the table header.
             ui.horizontal(|ui| {
+                ui.set_min_height(ui.spacing().interact_size.y);
                 section(ui, "Last matches");
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button("See all").clicked() {
@@ -510,6 +512,7 @@ impl View {
                     }
                 });
             });
+            ui.add_space(6.0);
             self.match_list(ui, snap.matches.iter().take(5), "No battle log yet. Play a match and it shows up here.");
         });
     }

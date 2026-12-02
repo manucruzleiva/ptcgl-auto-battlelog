@@ -12,7 +12,8 @@ The section of a version becomes the top of its GitHub release notes, so add one
 ### Fixed
 
 - On the Matches page the date ran into the Prize cards: it now has its own column, and the
-  Decks column takes the width that is left.
+  Decks column takes the width that is left. Same on Home's Last matches, where **See all** no
+  longer covers the table header.
 
 ### Changed
 
