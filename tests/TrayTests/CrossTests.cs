@@ -248,9 +248,9 @@ static partial class Program
         var pluginSource = File.ReadAllText(Path.Combine(RepoRoot(), "src", "Plugin", "Plugin.cs"));
         var binds = Regex.Matches(pluginSource, @"Config\.Bind\(\s*([^,]+),\s*([^,]+),\s*([^,]+),").Cast<Match>().ToList();
         // The tracker's key is a BepInEx KeyboardShortcut, which the Unity-free PluginConfig cannot hold.
-        Check(binds.Count == 6 && binds.All(b => b.Groups[1].Value.StartsWith("PluginConfig.") && b.Groups[2].Value.StartsWith("PluginConfig.") &&
+        Check(binds.Count == 5 && binds.All(b => b.Groups[1].Value.StartsWith("PluginConfig.") && b.Groups[2].Value.StartsWith("PluginConfig.") &&
                                                  (b.Groups[3].Value.StartsWith("PluginConfig.") || b.Groups[3].Value.StartsWith("new KeyboardShortcut("))),
-              "Plugin.cs binds its 6 entries with PluginConfig's names and defaults");
+              "Plugin.cs binds its 5 entries (no seal mode: always Footer) with PluginConfig's names and defaults");
         Check(Regex.IsMatch(pluginSource, @"public const string Guid = PluginConfig\.Guid;"), "Plugin.cs takes its GUID from PluginConfig");
 
         if (BepInEx() == null) { Check(false, "lib/BepInEx.dll present for the BepInEx checks"); return; }

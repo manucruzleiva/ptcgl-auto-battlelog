@@ -1,7 +1,7 @@
 //! Finding the game and putting the mod into it (GameSetup.cs), shared by the installer, the first
 //! portable run, the daemon and the tray's "Choose game folder..." item. The folder picker is the UI's.
 use crate::{log, session::Session, sys};
-use pab_core::game_install::{GameInstall, InstallPiece};
+use pab_core::game_install::{GameInstall, InstallPiece, DEFAULT_SEAL_MODE};
 use pab_core::legacy_install::{same_folder, LegacyInstall};
 use std::path::{Path, PathBuf};
 
@@ -47,6 +47,13 @@ pub fn try_repair(session: &Session) -> RepairOutcome {
     let Some(game) = session.game() else { return RepairOutcome::NoGame };
     if !session.consent() {
         return RepairOutcome::ConsentPending;
+    }
+    // The seal is always a footer now: an old Sidecar/Off choice goes back to Footer.
+    if let Some(mode) = game.read_seal_mode().filter(|m| *m != DEFAULT_SEAL_MODE) {
+        match game.write_seal_mode(DEFAULT_SEAL_MODE) {
+            Ok(()) => log::info(&format!("Seal mode {mode} -> {DEFAULT_SEAL_MODE}")),
+            Err(e) => log::error("Could not reset the seal mode", &e),
+        }
     }
     let payload = match session.payload() {
         Ok(p) => p,

@@ -11,6 +11,7 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ### Added
 
+- Help: **Join the Discord** and **Donate (GitHub Sponsors)**.
 - **Check for updates** button, always visible at the bottom of the status window's menu: it
   looks for a new version right away instead of waiting for the next check (every 6 hours).
 - The match list is a score sheet: decks, who went first, turns and the six Prize cards taken
@@ -24,6 +25,13 @@ The section of a version becomes the top of its GitHub release notes, so add one
 ### Changed
 
 - The app icon is now the tcgkb logo (exe, tray, windows and Start menu).
+
+### Removed
+
+- The **Battle log seal** setting: every battle log is now sealed with a footer, always (tcgkb
+  needs it). A game set to Sidecar or Off goes back to Footer, and the mod ignores the old setting.
+- "Verified" next to your PTCGL accounts and its explanation: it only added confusion. A PTCGL
+  account that another tcgkb user also claims still shows a note.
 
 ## [2.1.0] - 2026-12-02
 

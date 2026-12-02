@@ -22,7 +22,6 @@ use std::time::{Duration, Instant, SystemTime};
 
 const MAX_LISTED_MATCHES: usize = 100;
 const LADDER_URL: &str = "https://tcgkb.app/leaderboard";
-const VERIFIED: &str = "verified";
 
 // StatusWindow.Palette: dark, with tcgkb's yellow as the accent.
 const SURFACE: Color32 = Color32::from_rgb(0x12, 0x16, 0x1C);
@@ -305,7 +304,7 @@ fn is_toggle(a: Action) -> bool {
     )
 }
 
-/// One choice out of several (Battle log seal, Update channel): every item an option, one ticked.
+/// One choice out of several (Update channel): every item an option, one ticked.
 fn is_choice(items: &[Item]) -> bool {
     items.len() > 1
         && items.iter().all(|i| matches!(i, Item::Action { id, .. } if *id != 0))
@@ -351,12 +350,8 @@ fn result_text(result: &str) -> (&'static str, Color32) {
     }
 }
 
-fn status_word(a: &Account) -> &'static str {
-    match a.status.as_deref() {
-        Some(VERIFIED) => "verified",
-        Some(DISPUTED) => "disputed",
-        _ => "not verified",
-    }
+fn disputed(a: &Account) -> bool {
+    a.status.as_deref() == Some(DISPUTED)
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -535,12 +530,9 @@ impl View {
                 ui.add_space(6.0);
                 ui.horizontal_wrapped(|ui| {
                     for a in accounts {
-                        chip(ui, &format!("{} · {}", shown_name(a, snap.streamer), status_word(a)), a.status.as_deref() == Some(VERIFIED));
+                        chip(ui, shown_name(a, snap.streamer), !disputed(a));
                     }
                 });
-                if ui.link(RichText::new("What does verified mean?").color(ACCENT)).clicked() {
-                    self.page = Page::Tcgkb;
-                }
             }
             if let Some(l) = LadderStatus::from(snap.me.as_ref()) {
                 ui.add_space(8.0);
@@ -717,18 +709,6 @@ impl View {
                     }
                 }
             }
-            ui.add_space(8.0);
-            Frame::new().fill(RAISE).corner_radius(6).inner_margin(Margin::symmetric(14, 12)).show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.label(RichText::new("What does verified mean?").strong());
-                ui.label(
-                    RichText::new(
-                        "An account is verified once someone you played, who also uses tcgkb, uploads the same match from their side. It proves the account is really yours.\n\n\
-                         You don't need it to be on the ladder: verified only adds the check next to your name. If another tcgkb user ever claims the same PTCGL account, the one with a verified match keeps it.",
-                    )
-                    .color(MUTED),
-                );
-            });
         });
         // The connection itself last: the ladder is what players come here for.
         if let Item::Sub { text, items } = &snap.tcgkb {
@@ -821,6 +801,8 @@ fn hint(a: Action) -> Option<&'static str> {
         Action::ToggleAutoUpdate => "Downloads and installs new versions by itself; you can still check now below.",
         Action::Account(AccountAction::Auto) => "Sends each match to tcgkb.app once it ends. Off: logs stay on this PC only.",
         Action::WipeLogs => "Deletes the battle logs on this PC. Matches already on tcgkb.app stay there.",
+        Action::Discord => "The tcgkb community: questions, ideas and news.",
+        Action::Donate => "tcgkb and this app are free. A donation on GitHub Sponsors helps keep them running.",
         Action::ReportBug => "Opens the tcgkb Discord. Copy diagnostic info first and paste it in your message.",
         _ => return None,
     })
@@ -943,14 +925,10 @@ fn account_row(ui: &mut egui::Ui, a: &Account, streamer: bool) {
         ui.vertical(|ui| {
             ui.set_max_width(ui.available_width() - 120.0);
             ui.label(shown_name(a, streamer));
-            let detail = match a.status.as_deref() {
-                Some(VERIFIED) => "Confirmed by an opponent",
-                Some(DISPUTED) => "Another tcgkb user claims it too: it counts for no one until one of you has a verified match",
-                _ => "Verified once an opponent on tcgkb uploads the same match",
-            };
-            ui.add(egui::Label::new(RichText::new(detail).color(SECONDARY)).wrap());
+            if disputed(a) {
+                ui.add(egui::Label::new(RichText::new("Another tcgkb user claims this account too, so its matches count for no one. Ask on Discord to sort it out.").color(SECONDARY)).wrap());
+            }
         });
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| chip(ui, status_word(a), a.status.as_deref() == Some(VERIFIED)));
     });
     ui.add_space(4.0);
 }
