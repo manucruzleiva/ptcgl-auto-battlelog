@@ -40,6 +40,7 @@ static partial class Program
         MatchFieldsDump();
         DeckLists();
         QueueAndFormat();
+        PausedSaving();
 
         Console.WriteLine(failures == 0 ? "\nALL PASSED (" + checks + " checks)" : "\n" + failures + " FAILED (of " + checks + " checks)");
         return failures == 0 ? 0 : 1;

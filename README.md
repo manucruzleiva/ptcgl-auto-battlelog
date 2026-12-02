@@ -57,6 +57,8 @@
 - **Your rival's cards.** Open a match in the client window to see the cards your rival showed
   and how many copies of each, at least (from the battle log, so only what the game already
   showed you).
+- **Pause when you want.** **Pause saving matches** (Home page or tray menu) stops saving until
+  you resume; matches played meanwhile are not saved or uploaded.
 - **Your own Export clicks too.** Pressing Export yourself still works and is saved as well.
 - **One small download, no admin rights.** A single `.exe` installs everything for your Windows
   user in a few seconds. A portable version is available too.

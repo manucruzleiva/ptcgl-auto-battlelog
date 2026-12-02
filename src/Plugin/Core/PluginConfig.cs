@@ -24,6 +24,12 @@ namespace PtcglAutoBattleLog.Core
         public const SealMode SealModeDefault = SealMode.Footer;
 
         /// <summary>Plugin only (the tray does not edit it): a research aid, see ReflectionGameApi.DumpMatchFields.</summary>
+        /// <summary>
+        /// While this file exists next to plugin-status.json (%LOCALAPPDATA%\PtcglAutoBattleLog), no
+        /// battle log is saved: the client's "Pause saving" creates it and "Resume" deletes it.
+        /// </summary>
+        public const string PausedFileName = "paused";
+
         public const string DiagnosticsSection = "Diagnostics";
         public const string DumpMatchFieldsKey = "DumpMatchFields";
         public const bool DumpMatchFieldsDefault = false;

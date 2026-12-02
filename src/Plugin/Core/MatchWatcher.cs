@@ -74,6 +74,9 @@ namespace PtcglAutoBattleLog.Core
         /// <summary>Why the last write failed; null again after a successful one.</summary>
         public string LastError { get; private set; }
 
+        /// <summary>True while the player paused saving (PluginConfig.PausedFileName); null: never.</summary>
+        public Func<bool> Paused { get; set; }
+
         private sealed class Session
         {
             public MatchRecord Record = new MatchRecord();
@@ -216,6 +219,15 @@ namespace PtcglAutoBattleLog.Core
 
         private void Write(Session s, string text, string capture, DateTime nowUtc)
         {
+            if (Paused != null && Paused())
+            {
+                // Taken as written, so this match stays unsaved after a resume too.
+                if (s.Text == null) _log("Saving is paused: this match's battle log is not saved.");
+                s.Dirty = false;
+                s.Text = text;
+                _lastSavedText = text;
+                return;
+            }
             // Cleared up front: a record that cannot be written is retried with the next read,
             // not on every tick.
             s.Dirty = false;

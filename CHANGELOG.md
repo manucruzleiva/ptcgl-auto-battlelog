@@ -12,6 +12,9 @@ The section of a version becomes the top of its GitHub release notes, so add one
 ### Added
 
 - Pokémon sprites for both decks in the Matches list and the match view, like on tcgkb.app.
+- **Pause saving matches** on the Home page and in the tray menu: while paused, matches you
+  play are not saved (so not uploaded either), even after you resume; **Resume saving matches**
+  turns it back on.
 
 ### Changed
 
