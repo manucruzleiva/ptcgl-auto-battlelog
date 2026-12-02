@@ -9,11 +9,15 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-02
+
 ### Added
 
 - In-game panel with the rival's cards seen so far in the match and how many times each was
   played, refreshed every 3 seconds from the battle log. Draggable; F7 hides it; `[Tracker]`
   section of the plugin's cfg turns it off or changes the key.
+- The Matches page of the status window also lists the matches you uploaded to tcgkb from
+  your other PCs.
 
 ### Changed
 
