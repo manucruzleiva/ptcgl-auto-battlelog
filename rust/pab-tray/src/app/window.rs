@@ -37,6 +37,10 @@ const ON_ACCENT: Color32 = Color32::from_rgb(0x14, 0x17, 0x1C);
 const TRACK: Color32 = Color32::from_rgb(0x2C, 0x34, 0x40);
 const GOOD: Color32 = Color32::from_rgb(0x56, 0xD3, 0x64);
 const BAD: Color32 = Color32::from_rgb(0xF4, 0x70, 0x67);
+// tcgkb's win and loss colours, so a result reads the same in the client and on the site.
+const WIN: Color32 = Color32::from_rgb(0x7F, 0xB4, 0xFF);
+const LOSS: Color32 = Color32::from_rgb(0xF2, 0xA0, 0x66);
+const LINE: Color32 = Color32::from_rgb(0x2A, 0x32, 0x40);
 
 /// A battle log in the logs folder, from its file name, or a match uploaded from another PC.
 #[derive(Clone)]
@@ -48,6 +52,9 @@ pub(super) struct Match {
     /// The tcgkb log id of an upload with no file here, usually played on another PC (it opens on
     /// tcgkb.app); None for a file here.
     web: Option<String>,
+    /// The same match on tcgkb (here or on another PC): decks, order, turns, prizes. Clicking a
+    /// match that has it opens it on tcgkb.app.
+    sheet: Option<Arc<UploadedMatch>>,
 }
 
 /// How far apart this PC's file name and tcgkb's end time of one match may be.
@@ -65,6 +72,8 @@ struct Snapshot {
     update: Option<String>,
     /// Signed in to tcgkb (the name may be empty).
     user: Option<String>,
+    /// Streamer mode: the player's own names stay off the window.
+    streamer: bool,
     sign_in: Option<u32>,
     auto_upload: Option<(u32, bool)>,
     last_upload: Option<String>,
@@ -211,6 +220,7 @@ impl Tray {
             primary,
             update,
             user: connected.then(|| self.uploads.clients.tcgkb.user_name().unwrap_or_default()),
+            streamer: s.read(|x| x.streamer_mode),
             sign_in: id_of(&b, Action::Account(AccountAction::SignIn)),
             auto_upload: id_of(&b, Action::Account(AccountAction::Auto)).map(|id| (id, auto)),
             last_upload: self.uploads.status().tcgkb_last.filter(|_| auto),
@@ -239,7 +249,7 @@ impl Tray {
                 .filter_map(|e| {
                     let path = e.path();
                     let n = log_file_name::parse(path.file_name()?.to_str()?)?;
-                    Some(Match { result: n.result, opponent: n.opponent, local_time: n.local_time, path, web: None })
+                    Some(Match { result: n.result, opponent: n.opponent, local_time: n.local_time, path, web: None, sheet: None })
                 })
                 .collect(),
             Err(e) => {
@@ -259,19 +269,20 @@ impl Tray {
 /// match's end, in this PC's time).
 // shortcut: matched by time and result, not the seal's matchId (no file reads); exact enough for one player.
 fn with_uploads(local: Arc<Vec<Match>>, uploads: &[UploadedMatch]) -> Arc<Vec<Match>> {
-    let here = |r: &'static str, t: NaiveDateTime| local.iter().any(|m| m.result == r && (m.local_time - t).num_seconds().abs() <= SAME_MATCH_SECONDS);
-    let others: Vec<Match> = uploads
-        .iter()
-        .filter_map(|u| {
-            let result = *log_file_name::RESULTS.iter().find(|r| **r == u.result)?;
-            let local_time = DateTime::parse_from_rfc3339(&u.ended_utc).ok()?.with_timezone(&Local).naive_local();
-            (!here(result, local_time)).then(|| Match { result, opponent: u.opponent_name.clone(), local_time, path: PathBuf::new(), web: Some(u.id.clone()) })
-        })
-        .collect();
-    if others.is_empty() {
+    if uploads.is_empty() {
         return local;
     }
-    let mut all: Vec<Match> = local.iter().cloned().chain(others).collect();
+    let same = |m: &Match, r: &'static str, t: NaiveDateTime| m.result == r && (m.local_time - t).num_seconds().abs() <= SAME_MATCH_SECONDS;
+    let mut all: Vec<Match> = local.iter().cloned().collect();
+    for u in uploads {
+        let Some(result) = log_file_name::RESULTS.iter().find(|r| **r == u.result).copied() else { continue };
+        let Some(local_time) = DateTime::parse_from_rfc3339(&u.ended_utc).ok().map(|t| t.with_timezone(&Local).naive_local()) else { continue };
+        let sheet = Some(Arc::new(u.clone()));
+        match all.iter_mut().find(|m| m.web.is_none() && m.sheet.is_none() && same(m, result, local_time)) {
+            Some(m) => m.sheet = sheet,
+            None => all.push(Match { result, opponent: u.opponent_name.clone(), local_time, path: PathBuf::new(), web: Some(u.id.clone()), sheet }),
+        }
+    }
     all.sort_by_key(|m| std::cmp::Reverse(m.local_time));
     Arc::new(all)
 }
@@ -287,7 +298,7 @@ fn item_id(item: &Item) -> u32 {
 fn is_toggle(a: Action) -> bool {
     matches!(
         a,
-        Action::ToggleNotify | Action::ToggleStartWithWindows | Action::ToggleAutoUpdate | Action::Account(AccountAction::Auto)
+        Action::ToggleNotify | Action::ToggleStartWithWindows | Action::ToggleStreamer | Action::ToggleAutoUpdate | Action::Account(AccountAction::Auto)
     )
 }
 
@@ -454,7 +465,12 @@ impl View {
                 ui.painter().circle_filled(rect.center(), 21.0, c.gamma_multiply(0.25));
                 ui.painter().circle_filled(rect.center(), 11.0, c);
                 ui.vertical(|ui| {
-                    ui.label(RichText::new(&snap.status).size(20.0).strong());
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(&snap.status).size(20.0).strong());
+                        if snap.streamer {
+                            chip(ui, "Streamer mode", true);
+                        }
+                    });
                     for l in &snap.lines {
                         ui.label(RichText::new(l).color(SECONDARY));
                     }
@@ -502,7 +518,7 @@ impl View {
                 }
                 return;
             };
-            ui.label(RichText::new(if user.is_empty() { "Signed in".to_string() } else { format!("Signed in as {user}") }).strong());
+            ui.label(RichText::new(if user.is_empty() || snap.streamer { "Signed in".to_string() } else { format!("Signed in as {user}") }).strong());
             if let Some(l) = &snap.last_upload {
                 ui.label(RichText::new(format!("Last upload: {l}")).color(SECONDARY));
             }
@@ -511,7 +527,7 @@ impl View {
                 ui.add_space(6.0);
                 ui.horizontal_wrapped(|ui| {
                     for a in accounts {
-                        chip(ui, &format!("{} · {}", a.name.as_deref().unwrap_or("PTCGL account"), status_word(a)), a.status.as_deref() == Some(VERIFIED));
+                        chip(ui, &format!("{} · {}", shown_name(a, snap.streamer), status_word(a)), a.status.as_deref() == Some(VERIFIED));
                     }
                 });
                 if ui.link(RichText::new("What does verified mean?").color(ACCENT)).clicked() {
@@ -535,35 +551,74 @@ impl View {
         });
     }
 
+    /// The matches as a score sheet: result, decks, opponent, who went first, turns, the six Prizes
+    /// taken and when. Decks, order, turns and Prizes come from tcgkb, so a match not uploaded shows dashes.
     fn match_list<'a>(&self, ui: &mut egui::Ui, matches: impl Iterator<Item = &'a Match>, empty: &str) {
         let now = Local::now().naive_local();
         let mut any = false;
+        const W: [f32; 6] = [22.0, 230.0, 150.0, 52.0, 28.0, 74.0];
+        let cell = |ui: &mut egui::Ui, w: f32, t: RichText| drop(ui.add_sized([w, 20.0], egui::Label::new(t).selectable(false).truncate()));
         for m in matches {
+            if !any {
+                ui.horizontal(|ui| {
+                    for (w, h) in W.iter().zip(["", "Decks", "Opponent", "Order", "T", "Prizes"]) {
+                        cell(ui, *w, RichText::new(h.to_uppercase()).size(11.0).color(SECONDARY));
+                    }
+                });
+                rule(ui, LINE);
+            }
             any = true;
-            let (word, color) = result_text(m.result);
+            let sh = m.sheet.as_deref();
+            let counted = sh.and_then(|s| s.counted).unwrap_or(true);
+            let (letter, color) = match m.result {
+                "VICTORY" => ("W", WIN),
+                "DEFEAT" => ("L", LOSS),
+                _ => ("–", SECONDARY),
+            };
+            let dim = |c: Color32| if counted { c } else { c.gamma_multiply(0.45) };
             let row = ui
                 .horizontal(|ui| {
-                    ui.set_min_height(30.0);
-                    ui.add_sized([80.0, 20.0], egui::Label::new(RichText::new(word).color(color).strong()).selectable(false));
-                    ui.add(egui::Label::new(m.opponent.as_deref().map_or_else(|| "Unknown opponent".to_string(), |o| format!("vs {o}"))).selectable(false).truncate());
+                    ui.set_min_height(28.0);
+                    cell(ui, W[0], RichText::new(letter).size(17.0).strong().color(dim(color)));
+                    let decks = match sh.map(|s| (s.player_deck.as_deref(), s.opponent_deck.as_deref())) {
+                        Some((Some(a), Some(b))) => format!("{a} vs {b}"),
+                        Some((Some(a), None)) => a.to_string(),
+                        _ => "–".into(),
+                    };
+                    cell(ui, W[1], RichText::new(decks).color(dim(MUTED)));
+                    let opp = RichText::new(m.opponent.as_deref().unwrap_or("Unknown opponent")).color(dim(TEXT));
+                    cell(ui, W[2], if counted { opp } else { opp.strikethrough() });
+                    let order = match sh.and_then(|s| s.went_first) {
+                        Some(true) => "first",
+                        Some(false) => "second",
+                        None => "–",
+                    };
+                    cell(ui, W[3], RichText::new(order).color(dim(SECONDARY)));
+                    cell(ui, W[4], RichText::new(sh.and_then(|s| s.turns).map_or("–".into(), |t| t.to_string())).strong().color(dim(TEXT)));
+                    prizes(ui, sh.and_then(|s| s.prizes), counted);
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.add(egui::Label::new(RichText::new(when(m.local_time, now)).color(SECONDARY)).selectable(false));
                         if m.web.is_some() {
-                            ui.add(egui::Label::new(RichText::new("from tcgkb").small().color(SECONDARY)).selectable(false));
+                            ui.add(egui::Label::new(RichText::new("other PC").small().color(SECONDARY)).selectable(false));
                         }
                     });
                 })
                 .response
                 .interact(Sense::click())
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .on_hover_text(if m.web.is_some() { "Not on this PC (played on another one): opens the match on tcgkb.app" } else { "Opens the battle log" });
-            if row.clicked() {
-                let (path, web) = (m.path.clone(), m.web.clone());
-                self.run(move |_| {
-                    match web {
-                        Some(id) => drop(shell::open(&format!("{}/matches/{id}", tcgkb::BASE_URL))),
-                        None => drop(shell::open_text(&path)),
-                    }
+                .on_hover_text(match (&m.sheet, m.web.is_some(), counted) {
+                    (_, _, false) => "Ended before anyone attacked: doesn't count for win rate or Elo. Click: opens it on tcgkb.app",
+                    (Some(_), true, _) => "Played on another PC: opens the match on tcgkb.app",
+                    (Some(_), false, _) => "Opens the match on tcgkb.app. Right-click: the battle log on this PC",
+                    (None, _, _) => "Opens the battle log",
+                });
+            rule(ui, BORDER);
+            let local = (!m.path.as_os_str().is_empty()).then(|| m.path.clone());
+            let target = if row.secondary_clicked() { local.clone().map(Err) } else if row.clicked() { m.sheet.as_ref().map(|s| Ok(s.id.clone())).or(local.map(Err)) } else { None };
+            if let Some(t) = target {
+                self.run(move |_| match t {
+                    Ok(id) => drop(shell::open(&format!("{}/matches/{id}", tcgkb::BASE_URL))),
+                    Err(path) => drop(shell::open_text(&path)),
                 });
             }
         }
@@ -650,7 +705,7 @@ impl View {
                 Some(a) if a.is_empty() => drop(ui.label(RichText::new("None yet: your account is added with your first uploaded match.").color(SECONDARY))),
                 Some(a) => {
                     for a in a {
-                        account_row(ui, a);
+                        account_row(ui, a, snap.streamer);
                     }
                 }
             }
@@ -739,10 +794,28 @@ impl View {
                     if r.clicked() {
                         self.click(snap, *id);
                     }
+                    if let Some(h) = snap.actions.get(*id as usize - 1).and_then(|a| hint(*a)) {
+                        ui.add(egui::Label::new(RichText::new(h).size(12.0).color(SECONDARY)).wrap());
+                        ui.add_space(4.0);
+                    }
                 }
             }
         }
     }
+}
+
+/// What a setting does, under its switch: Full Bench's settings explain themselves, ours should too.
+fn hint(a: Action) -> Option<&'static str> {
+    Some(match a {
+        Action::ToggleNotify => "A Windows notification each time a match's battle log is saved.",
+        Action::ToggleStartWithWindows => "Opens in the tray when you log in, so no match is missed.",
+        Action::ToggleStreamer => "Hides your tcgkb name and PTCGL account names in this window, for when you stream it.",
+        Action::ToggleAutoUpdate => "Downloads and installs new versions by itself; you can still check now below.",
+        Action::Account(AccountAction::Auto) => "Sends each match to tcgkb.app once it ends. Off: logs stay on this PC only.",
+        Action::WipeLogs => "Deletes the battle logs on this PC. Matches already on tcgkb.app stay there.",
+        Action::ReportBug => "Opens the tcgkb Discord. Copy diagnostic info first and paste it in your message.",
+        _ => return None,
+    })
 }
 
 // ---- Look ---------------------------------------------------------------------------------
@@ -759,6 +832,26 @@ fn card<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
             add(ui)
         })
         .inner
+}
+
+/// A full-width hairline under a table row.
+fn rule(ui: &mut egui::Ui, color: Color32) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 1.0), Sense::hover());
+    ui.painter().hline(rect.x_range(), rect.center().y, Stroke::new(1.0, color));
+}
+
+/// Six Prize-card squares: filled for each one taken, dashed outline (here: dim) when unknown.
+fn prizes(ui: &mut egui::Ui, taken: Option<i64>, counted: bool) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(74.0, 16.0), Sense::hover());
+    let p = ui.painter();
+    for i in 0..6 {
+        let r = egui::Rect::from_min_size(rect.min + egui::vec2(i as f32 * 12.0, 1.0), egui::vec2(10.0, 14.0));
+        match taken {
+            Some(n) if (i as i64) < n => p.rect_filled(r, 1.0, if counted { TEXT } else { TEXT.gamma_multiply(0.45) }),
+            Some(_) => p.rect_stroke(r, 1.0, Stroke::new(1.0, LINE), egui::StrokeKind::Inside),
+            None => p.rect_stroke(r, 1.0, Stroke::new(1.0, LINE.gamma_multiply(0.5)), egui::StrokeKind::Inside),
+        };
+    }
 }
 
 fn heading(ui: &mut egui::Ui, text: &str) {
@@ -831,12 +924,17 @@ fn mark(ui: &mut egui::Ui, done: bool) {
     }
 }
 
-fn account_row(ui: &mut egui::Ui, a: &Account) {
+/// An account's PTCGL name, or a stand-in in streamer mode.
+fn shown_name(a: &Account, streamer: bool) -> &str {
+    if streamer { "PTCGL account" } else { a.name.as_deref().unwrap_or("PTCGL account") }
+}
+
+fn account_row(ui: &mut egui::Ui, a: &Account, streamer: bool) {
     ui.add_space(4.0);
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.set_max_width(ui.available_width() - 120.0);
-            ui.label(a.name.as_deref().unwrap_or("PTCGL account"));
+            ui.label(shown_name(a, streamer));
             let detail = match a.status.as_deref() {
                 Some(VERIFIED) => "Confirmed by an opponent",
                 Some(DISPUTED) => "Another tcgkb user claims it too: it counts for no one until one of you has a verified match",
@@ -900,7 +998,7 @@ mod tests {
 
     #[test]
     fn week_counts_the_last_seven_days() {
-        let m = |r: &'static str, t: &str| Match { result: r, opponent: None, local_time: at(t), path: PathBuf::new(), web: None };
+        let m = |r: &'static str, t: &str| Match { result: r, opponent: None, local_time: at(t), path: PathBuf::new(), web: None, sheet: None };
         let now = at("2026-11-25 18:00");
         let list = [m("VICTORY", "2026-11-25 10:00"), m("DEFEAT", "2026-11-24 10:00"), m("VICTORY", "2026-11-20 10:00"), m("NO-RESULT", "2026-11-20 11:00"), m("VICTORY", "2026-11-01 10:00")];
         assert_eq!(week(&list, now), (4, Some(67), 2));
@@ -909,9 +1007,9 @@ mod tests {
 
     #[test]
     fn uploads_from_other_pcs_join_the_local_logs() {
-        let file = |r: &'static str, t: &str| Match { result: r, opponent: None, local_time: at(t), path: PathBuf::new(), web: None };
+        let file = |r: &'static str, t: &str| Match { result: r, opponent: None, local_time: at(t), path: PathBuf::new(), web: None, sheet: None };
         let utc = |t: &str| at(t).and_local_timezone(Local).unwrap().with_timezone(&chrono::Utc).to_rfc3339();
-        let up = |id: &str, r: &str, t: &str| UploadedMatch { id: id.into(), match_id: id.into(), ended_utc: utc(t), result: r.into(), opponent_name: Some("Gary".into()) };
+        let up = |id: &str, r: &str, t: &str| UploadedMatch { id: id.into(), match_id: id.into(), ended_utc: utc(t), result: r.into(), opponent_name: Some("Gary".into()), turns: Some(9), ..Default::default() };
         let local = Arc::new(vec![file("VICTORY", "2026-12-01 20:00"), file("DEFEAT", "2026-12-01 19:00")]);
         assert!(Arc::ptr_eq(&with_uploads(local.clone(), &[]), &local));
         // 20:01 is the 20:00 file; the 19:00 upload won where this PC's log lost, so it is another match
@@ -919,6 +1017,9 @@ mod tests {
         let ids: Vec<_> = all.iter().map(|m| m.web.as_deref()).collect();
         assert_eq!(ids, [Some("c"), None, None, Some("b")]);
         assert_eq!(all[0].opponent.as_deref(), Some("Gary"));
+        // The 20:00 file here gets the tcgkb sheet of upload "a"
+        assert_eq!(all[1].sheet.as_ref().map(|s| (s.id.as_str(), s.turns)), Some(("a", Some(9))));
+        assert!(all[2].sheet.is_none());
     }
 
     #[test]
