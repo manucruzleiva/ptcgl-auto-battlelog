@@ -70,6 +70,8 @@ struct Snapshot {
     home: Vec<Item>,
     primary: u32,
     update: Option<String>,
+    /// "Check for updates now", always visible under the version.
+    check_updates: Option<u32>,
     /// Signed in to tcgkb (the name may be empty).
     user: Option<String>,
     /// Streamer mode: the player's own names stay off the window.
@@ -219,6 +221,7 @@ impl Tray {
             home,
             primary,
             update,
+            check_updates: id_of(&b, Action::CheckUpdates),
             user: connected.then(|| self.uploads.clients.tcgkb.user_name().unwrap_or_default()),
             streamer: s.read(|x| x.streamer_mode),
             sign_in: id_of(&b, Action::Account(AccountAction::SignIn)),
@@ -445,6 +448,11 @@ impl View {
             }
         }
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
+            if let Some(id) = snap.check_updates {
+                if ui.add(egui::Button::new("Check for updates").min_size(egui::vec2(ui.available_width(), 30.0))).clicked() {
+                    self.click(snap, id);
+                }
+            }
             if let Some(u) = &snap.update {
                 if ui.link(RichText::new(u).size(12.0).color(ACCENT)).clicked() {
                     self.page = Page::Updates;
