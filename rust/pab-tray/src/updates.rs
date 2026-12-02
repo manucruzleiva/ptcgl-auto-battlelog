@@ -51,9 +51,13 @@ struct State {
     next_check: Instant,
 }
 
+/// While "Install now" runs: the share downloaded (0..1), then 1.0 while it installs and restarts.
+pub type Progress = Arc<Mutex<Option<f32>>>;
+
 pub struct Updates {
     tx: Sender<Command>,
     state: Arc<Mutex<State>>,
+    progress: Progress,
     thread: Option<std::thread::JoinHandle<()>>,
 }
 
@@ -62,6 +66,7 @@ struct Worker {
     checker: UpdateChecker,
     net: Arc<Net>,
     state: Arc<Mutex<State>>,
+    progress: Progress,
     emit: Box<dyn Fn(UpdateEvent) + Send>,
     can_restart: Box<dyn Fn() -> bool + Send>,
     start: Box<StartExe>,
@@ -80,7 +85,8 @@ impl Updates {
         clean_updates_folder(&session.paths().updates_dir);
         let state = Arc::new(Mutex::new(State { available: None, announced: None, failure_shown: None, next_check: Instant::now() + FIRST_CHECK }));
         let (tx, rx) = channel();
-        let mut w = Worker { session, checker, net, state: state.clone(), emit: Box::new(emit), can_restart: Box::new(can_restart), start: Box::new(start_exe) };
+        let progress: Progress = Arc::default();
+        let mut w = Worker { session, checker, net, state: state.clone(), progress: progress.clone(), emit: Box::new(emit), can_restart: Box::new(can_restart), start: Box::new(start_exe) };
         let thread = std::thread::spawn(move || {
             // Again after start: right after an update the previous process may still hold the .old exe.
             let mut old_cleaned = false;
@@ -107,7 +113,7 @@ impl Updates {
                 }
             }
         });
-        Ok(Updates { tx, state, thread: Some(thread) })
+        Ok(Updates { tx, state, progress, thread: Some(thread) })
     }
 
     /// A newer release waiting for the player (autoUpdate off, or applying it failed).
@@ -123,6 +129,10 @@ impl Updates {
     /// After a channel change: a silent check now.
     pub fn check_soon(&self) {
         let _ = self.tx.send(Command::Check { manual: false });
+    }
+
+    pub fn progress(&self) -> Progress {
+        self.progress.clone()
     }
 
     pub fn install_available(&self) {
@@ -223,11 +233,18 @@ impl Worker {
             return;
         };
         let net = self.net.clone();
+        let (progress, total) = (self.progress.clone(), asset.size.max(1) as f32);
+        *lock(&progress) = Some(0.0);
+        let mut counted = |url: &str| -> io::Result<Box<dyn Read>> {
+            let inner = net(url, true)?;
+            Ok(Box::new(Counting { inner, done: 0, total, progress: progress.clone() }))
+        };
         let result = self
             .checker
-            .download(asset, &self.session.paths().updates_dir, &mut |url: &str| net(url, true), &|| false)
+            .download(asset, &self.session.paths().updates_dir, &mut counted, &|| false)
             .and_then(|downloaded| {
                 log::info(&format!("Downloaded and verified v{}: {}", m.version, downloaded.display()));
+                *lock(&self.progress) = Some(1.0);
                 if !(self.can_restart)() {
                     // A dialog is open: try again at the next check.
                     log::info("Update postponed: the app is busy.");
@@ -237,6 +254,9 @@ impl Worker {
                 }
                 self.apply(&downloaded).map(|_| true).map_err(UpdateError::Io)
             });
+        if !matches!(result, Ok(true)) {
+            *lock(&self.progress) = None;
+        }
         match result {
             Ok(true) => (self.emit)(UpdateEvent::Restart),
             Ok(false) => {}
@@ -285,6 +305,23 @@ fn friendly(e: &UpdateError) -> String {
         }
         UpdateError::Io(_) => "No connection to GitHub.".into(),
         e => e.to_string(),
+    }
+}
+
+/// Counts what the download reads, for the window's progress bar.
+struct Counting {
+    inner: Box<dyn Read>,
+    done: u64,
+    total: f32,
+    progress: Progress,
+}
+
+impl Read for Counting {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let n = self.inner.read(buf)?;
+        self.done += n as u64;
+        *lock(&self.progress) = Some((self.done as f32 / self.total).min(0.99));
+        Ok(n)
     }
 }
 
