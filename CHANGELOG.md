@@ -9,6 +9,10 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+### Changed
+
+- Home: two big buttons, **Saving matches** and **Uploading to tcgkb**, green while on; click one to pause or resume it. They replace the text "Pause saving matches" link and the upload switch.
+
 ## [2.5.0] - 2026-12-02
 
 ### Added
