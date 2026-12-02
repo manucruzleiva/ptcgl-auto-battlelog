@@ -133,13 +133,13 @@ fn device_flow_and_accounts() {
     assert!(api.get_accounts("a1").unwrap_err().is_auth());
 
     let id = "0123456789abcdef01234567";
-    server.set(|_| reply(200, r#"{"id":"0123456789abcdef01234567","result":"VICTORY","endReason":"prizes","log":"Setup","sheet":{"wentFirst":true,"turns":9,"prizes":6,"maxDamage":{"damage":280,"pokemon":"Dragapult ex","attack":"Phantom Dive","turn":5},"counted":true},"seen":{"player":[{"name":"Dreepy","code":"sv6_128","played":3}],"opponent":[]}}"#));
+    server.set(|_| reply(200, r#"{"id":"0123456789abcdef01234567","result":"VICTORY","endReason":"prizes","log":"Setup","sheet":{"wentFirst":true,"turns":9,"prizes":6,"maxDamage":{"damage":280,"pokemon":"Dragapult ex","attack":"Phantom Dive","turn":5},"counted":true},"seen":{"player":[],"opponent":[{"name":"Dreepy","code":"sv6_128","played":3,"copies":2}]}}"#));
     let d = api.get_match("a1", id).unwrap();
     let req = server.last();
     assert!(req.method == "GET" && req.path == format!("/api/ptcgl/matches/{id}") && req.bearer.as_deref() == Some("a1"));
     let sheet = d.sheet.unwrap();
     assert!(sheet.went_first == Some(true) && sheet.prizes == Some(6) && sheet.opponent_prizes.is_none() && sheet.max_damage.unwrap().damage == 280);
-    assert!(d.seen.unwrap().player[0].played == 3 && d.end_reason.as_deref() == Some("prizes"));
+    assert!(d.seen.unwrap().opponent[0].copies == Some(2) && d.end_reason.as_deref() == Some("prizes"));
     let before = server.requests.lock().unwrap().len();
     assert!(api.get_match("a1", "../accounts").is_err() && server.requests.lock().unwrap().len() == before, "not an id: never sent");
 

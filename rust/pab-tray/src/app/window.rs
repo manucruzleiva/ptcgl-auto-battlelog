@@ -2,6 +2,7 @@
 //! plus a home page with the player's matches and their place on the tcgkb ladder. The tray builds
 //! a snapshot (the same items as the menu) and hands it to the window thread; a click hands the
 //! item's action back, so the menu and the window cannot disagree. The window keeps no data.
+use super::images;
 use super::menu::{Action, Builder};
 use super::{Event, Poster, Tray};
 use crate::app::accounts::AccountAction;
@@ -21,8 +22,6 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 const MAX_LISTED_MATCHES: usize = 100;
-/// RivalCards.FileName in the plugin.
-const RIVAL_FILE: &str = "rival-cards.txt";
 const LADDER_URL: &str = "https://tcgkb.app/leaderboard";
 
 // StatusWindow.Palette: dark, with tcgkb's yellow as the accent.
@@ -92,8 +91,6 @@ struct Snapshot {
     help: Vec<Item>,
     /// By item id - 1.
     actions: Vec<Action>,
-    /// rival-cards.txt, written by the plugin during a match; read by the Rival page itself.
-    rival_file: PathBuf,
 }
 
 /// The window's side of an open window.
@@ -242,7 +239,6 @@ impl Tray {
             updates,
             help: p.help,
             actions: b.actions,
-            rival_file: s.paths().local_root.join(RIVAL_FILE),
         }
     }
 
@@ -297,46 +293,6 @@ fn with_uploads(local: Arc<Vec<Match>>, uploads: &[UploadedMatch]) -> Arc<Vec<Ma
     }
     all.sort_by_key(|m| std::cmp::Reverse(m.local_time));
     Arc::new(all)
-}
-
-/// rival-cards.txt: the rival's name, then "count TAB name" per card (RivalCards.ToText).
-fn parse_rival(text: &str) -> Option<(&str, Vec<(u32, &str)>)> {
-    let mut lines = text.lines();
-    let name = lines.next().filter(|n| !n.is_empty())?;
-    let cards = lines.filter_map(|l| l.split_once('\t')).filter_map(|(n, c)| Some((n.parse().ok()?, c))).collect();
-    Some((name, cards))
-}
-
-/// The Rival page: the cards the rival showed in the last match. The game hands the battle log over
-/// only at game over, so the list appears when a match ends.
-fn rival(ui: &mut egui::Ui, file: &std::path::Path) {
-    heading(ui, "Rival");
-    ui.ctx().request_repaint_after(Duration::from_secs(2));
-    let read = std::fs::metadata(file).and_then(|m| m.modified()).ok().zip(std::fs::read_to_string(file).ok());
-    let parsed = read.as_ref().and_then(|(t, text)| Some((t, parse_rival(text)?)));
-    let Some((time, (name, cards))) = parsed else {
-        card(ui, |ui| {
-            ui.label("Play a match: when it ends, the cards your rival showed appear here, with how many times each was played.");
-        });
-        return;
-    };
-    let ended = when(DateTime::<Local>::from(*time).naive_local(), Local::now().naive_local());
-    card(ui, |ui| {
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(name).size(18.0).strong());
-            chip(ui, &format!("Last match · {ended}"), false);
-        });
-        if cards.is_empty() {
-            ui.label(RichText::new("Your rival showed no cards.").color(SECONDARY));
-        }
-        for (n, c) in cards {
-            ui.horizontal(|ui| {
-                let count = if n > 0 { format!("{n}×") } else { "seen".into() };
-                ui.add_sized([48.0, 18.0], egui::Label::new(RichText::new(count).color(if n > 0 { ACCENT } else { SECONDARY })));
-                ui.label(c);
-            });
-        }
-    });
 }
 
 fn item_id(item: &Item) -> u32 {
@@ -409,7 +365,6 @@ enum Page {
     Home,
     Matches,
     Tcgkb,
-    Rival,
     Settings,
     Updates,
     Help,
@@ -495,7 +450,6 @@ impl View {
                     Page::Home => self.home(ui, &snap),
                     Page::Matches => self.matches(ui, &snap),
                     Page::Tcgkb => self.tcgkb(ui, &snap),
-                    Page::Rival => rival(ui, &snap.rival_file),
                     Page::Settings => self.items_page(ui, &snap, "Settings", &snap.settings),
                     Page::Updates => self.items_page(ui, &snap, "Updates", &snap.updates),
                     Page::Help => self.help_page(ui, &snap),
@@ -505,7 +459,7 @@ impl View {
 
     fn nav(&mut self, ui: &mut egui::Ui, snap: &Snapshot) {
         ui.spacing_mut().item_spacing.y = 2.0;
-        for (name, page) in [("Home", Page::Home), ("Matches", Page::Matches), ("tcgkb", Page::Tcgkb), ("Rival", Page::Rival), ("Settings", Page::Settings), ("Updates", Page::Updates), ("Help", Page::Help)] {
+        for (name, page) in [("Home", Page::Home), ("Matches", Page::Matches), ("tcgkb", Page::Tcgkb), ("Settings", Page::Settings), ("Updates", Page::Updates), ("Help", Page::Help)] {
             let b = egui::Button::selectable(self.page == page, RichText::new(name).size(15.0)).min_size(egui::vec2(ui.available_width(), 36.0));
             if ui.add(b).clicked() {
                 self.page = page;
@@ -659,12 +613,24 @@ impl View {
                 .horizontal(|ui| {
                     ui.set_min_height(28.0);
                     cell(ui, w[0], RichText::new(letter).size(17.0).strong().color(dim(color)));
-                    let decks = match sh.map(|s| (s.player_deck.as_deref(), s.opponent_deck.as_deref())) {
-                        Some((Some(a), Some(b))) => format!("{a} vs {b}"),
-                        Some((Some(a), None)) => a.to_string(),
-                        _ => "–".into(),
-                    };
-                    cell(ui, w[1], RichText::new(decks).color(dim(MUTED)));
+                    let (mine, theirs) = sh.map_or((None, None), |s| (s.player_deck.as_deref(), s.opponent_deck.as_deref()));
+                    ui.allocate_ui_with_layout(egui::vec2(w[1], 26.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        ui.set_width(w[1]);
+                        ui.spacing_mut().item_spacing.x = 4.0;
+                        let tint = dim(Color32::WHITE);
+                        if let Some(a) = mine {
+                            images::deck(ui, a, 26.0, tint);
+                            ui.label(RichText::new("vs").size(11.0).color(dim(SECONDARY)));
+                            images::deck(ui, theirs.unwrap_or("Unknown"), 26.0, tint);
+                            ui.add_space(4.0);
+                        }
+                        let decks = match (mine, theirs) {
+                            (Some(a), Some(b)) => format!("{a} vs {b}"),
+                            (Some(a), None) => a.to_string(),
+                            _ => "–".into(),
+                        };
+                        ui.add(egui::Label::new(RichText::new(decks).color(dim(MUTED))).selectable(false).truncate());
+                    });
                     let opp = RichText::new(m.opponent.as_deref().unwrap_or("Unknown opponent")).color(dim(TEXT));
                     cell(ui, w[2], if counted { opp } else { opp.strikethrough() });
                     let order = match sh.and_then(|s| s.went_first) {
@@ -758,9 +724,15 @@ impl View {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(letter).size(30.0).strong().color(color));
                 ui.add_space(6.0);
+                let mine = d.as_ref().and_then(|d| d.player_deck.clone()).or_else(|| sh.and_then(|s| s.player_deck.clone()));
+                let theirs = d.as_ref().and_then(|d| d.opponent_deck.clone()).or_else(|| sh.and_then(|s| s.opponent_deck.clone()));
+                if let Some(a) = &mine {
+                    images::deck(ui, a, 44.0, Color32::WHITE);
+                    ui.label(RichText::new("vs").color(SECONDARY));
+                    images::deck(ui, theirs.as_deref().unwrap_or("Unknown"), 44.0, Color32::WHITE);
+                    ui.add_space(6.0);
+                }
                 ui.vertical(|ui| {
-                    let mine = d.as_ref().and_then(|d| d.player_deck.clone()).or_else(|| sh.and_then(|s| s.player_deck.clone()));
-                    let theirs = d.as_ref().and_then(|d| d.opponent_deck.clone()).or_else(|| sh.and_then(|s| s.opponent_deck.clone()));
                     let decks = format!("{} vs {}", mine.as_deref().unwrap_or("–"), theirs.as_deref().unwrap_or("–"));
                     ui.label(RichText::new(decks).size(18.0).strong());
                     let mut line = vec![format!("vs {opponent}"), m.local_time.format("%-d %b %Y, %H:%M").to_string()];
@@ -788,14 +760,9 @@ impl View {
                 if let Some(s) = &d.sheet {
                     card(ui, |ui| sheet_card(ui, s, &opponent, d.end_reason.as_deref()));
                 }
-                if let Some(seen) = d.seen.as_ref().filter(|x| !x.player.is_empty() || !x.opponent.is_empty()) {
-                    card(ui, |ui| {
-                        section(ui, "Cards seen");
-                        ui.columns(2, |c| {
-                            seen_list(&mut c[0], "Yours", &seen.player);
-                            seen_list(&mut c[1], &format!("{opponent}'s"), &seen.opponent);
-                        });
-                    });
+                // Only the rival's: the player's own cards are their decklist.
+                if let Some(seen) = d.seen.as_ref().filter(|x| !x.opponent.is_empty()) {
+                    card(ui, |ui| seen_list(ui, &opponent, &seen.opponent));
                 }
                 log_card(ui, &d.log, d.player_name.as_deref(), d.opponent_name.as_deref().or(m.opponent.as_deref()), snap.streamer);
             }
@@ -909,12 +876,23 @@ impl View {
         section(ui, "Community");
         ui.horizontal_wrapped(|ui| {
             if let Some((id, _, _)) = find(Action::Discord) {
-                if ui.add(button("💬  Join the Discord", true).min_size(egui::vec2(0.0, 34.0))).clicked() {
+                let logo = images::icon(ui.ctx(), "discord", images::DISCORD);
+                let text = RichText::new("Join the Discord").color(ON_ACCENT).strong();
+                let b = match logo {
+                    Some(t) => egui::Button::image_and_text(egui::Image::new(&t).fit_to_exact_size(egui::vec2(18.0, 18.0)).tint(ON_ACCENT), text),
+                    None => egui::Button::new(text),
+                };
+                if ui.add(b.fill(ACCENT).min_size(egui::vec2(0.0, 34.0))).clicked() {
                     self.click(snap, id);
                 }
             }
             if let Some((id, _, _)) = find(Action::Donate) {
-                let b = egui::Button::new(RichText::new("♥  Donate on GitHub Sponsors").color(SPONSOR).strong()).stroke(Stroke::new(1.0, SPONSOR)).min_size(egui::vec2(0.0, 34.0));
+                let text = RichText::new("Donate on GitHub Sponsors").color(SPONSOR).strong();
+                let b = match images::icon(ui.ctx(), "github", images::GITHUB) {
+                    Some(t) => egui::Button::image_and_text(egui::Image::new(&t).fit_to_exact_size(egui::vec2(18.0, 18.0)).tint(SPONSOR), text),
+                    None => egui::Button::new(text),
+                };
+                let b = b.stroke(Stroke::new(1.0, SPONSOR)).min_size(egui::vec2(0.0, 34.0));
                 if ui.add(b).clicked() {
                     self.click(snap, id);
                 }
@@ -1169,18 +1147,26 @@ fn end_reason(r: &str) -> &str {
     }
 }
 
-fn seen_list(ui: &mut egui::Ui, title: &str, cards: &[tcgkb::SeenCard]) {
-    ui.label(RichText::new(title).strong());
-    if cards.is_empty() {
-        ui.label(RichText::new("None seen.").color(SECONDARY));
-    }
-    for c in cards {
-        ui.horizontal(|ui| {
-            let count = if c.played > 0 { format!("{}×", c.played) } else { "seen".into() };
-            ui.add_sized([40.0, 18.0], egui::Label::new(RichText::new(count).color(if c.played > 0 { ACCENT } else { SECONDARY })));
-            ui.add(egui::Label::new(&c.name).truncate());
-        });
-    }
+/// The rival's cards, most copies first, in up to three columns.
+fn seen_list(ui: &mut egui::Ui, opponent: &str, cards: &[tcgkb::SeenCard]) {
+    section(ui, &format!("{opponent}'s cards seen"));
+    ui.label(RichText::new("Copies they have at least, from what the battle log showed.").size(12.0).color(SECONDARY));
+    ui.add_space(4.0);
+    let mut cards: Vec<&tcgkb::SeenCard> = cards.iter().collect();
+    cards.sort_by(|a, b| b.copies.cmp(&a.copies).then_with(|| a.name.cmp(&b.name)));
+    let cols = if ui.available_width() > 600.0 { 3 } else { 2 };
+    let per = cards.len().div_ceil(cols);
+    ui.columns(cols, |c| {
+        for (col, chunk) in c.iter_mut().zip(cards.chunks(per.max(1))) {
+            for card in chunk {
+                col.horizontal(|ui| {
+                    let count = card.copies.map_or(String::new(), |n| format!("{n}×"));
+                    ui.add_sized([28.0, 18.0], egui::Label::new(RichText::new(count).strong().color(ACCENT)));
+                    ui.add(egui::Label::new(&card.name).truncate());
+                });
+            }
+        }
+    });
 }
 
 /// The opening-hand player that isn't `opponent`: the log's name for this PC's player.
@@ -1414,14 +1400,6 @@ mod tests {
         // The 20:00 file here gets the tcgkb sheet of upload "a"
         assert_eq!(all[1].sheet.as_ref().map(|s| (s.id.as_str(), s.turns)), Some(("a", Some(9))));
         assert!(all[2].sheet.is_none());
-    }
-
-    #[test]
-    fn rival_file_reads_like_the_plugin_writes_it() {
-        let (name, cards) = parse_rival("Gary\n2\tFroakie\n0\tRare Candy\nbroken\n").unwrap();
-        assert_eq!(name, "Gary");
-        assert_eq!(cards, [(2, "Froakie"), (0, "Rare Candy")]);
-        assert!(parse_rival("").is_none());
     }
 
     #[test]

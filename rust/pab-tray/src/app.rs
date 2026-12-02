@@ -24,6 +24,7 @@ use std::sync::{Arc, Mutex};
 const MAX_TIP: usize = 63;
 
 mod accounts;
+mod images;
 mod menu;
 mod window;
 

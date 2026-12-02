@@ -9,11 +9,22 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+### Added
+
+- Pokémon sprites for both decks in the Matches list and the match view, like on tcgkb.app.
+
 ### Changed
 
-- The rival's cards come at the end of the match: the game hands the battle log over only at
-  game over, so the in-game panel (empty during matches) and its `[Tracker]` settings are gone,
-  and the Rival page shows the last match's list. No more battle log reads during a match.
+- The match view's **Cards seen** lists only your rival's cards (yours are your decklist), with
+  how many copies of each they have at least, not how many times each was played (a card played,
+  taken back and played again showed as several).
+- Help: the Discord and GitHub Sponsors buttons show the real logos (they showed empty boxes).
+
+### Removed
+
+- The Rival page and the in-game rival panel with its `[Tracker]` settings: the game hands the
+  battle log over only at game over, so the panel stayed empty during matches. The rival's cards
+  are in each match's view. No more battle log reads during a match.
 
 ## [2.4.0] - 2026-12-02
 

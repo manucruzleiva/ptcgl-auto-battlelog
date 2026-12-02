@@ -54,9 +54,9 @@
   your name, deck, duration, match id, file, queue and format), ready for Excel or Google Sheets.
 - **Your decklist with each match.** The cards of the deck you played are saved with the log, once
   per distinct deck in a `decks` subfolder (only yours: the game never has your opponent's).
-- **Your rival's cards.** When a match ends, the client window's **Rival** page lists the cards
-  your rival showed and how many times each was played (from the battle log, so only what the
-  game already showed you).
+- **Your rival's cards.** Open a match in the client window to see the cards your rival showed
+  and how many copies of each, at least (from the battle log, so only what the game already
+  showed you).
 - **Your own Export clicks too.** Pressing Export yourself still works and is saved as well.
 - **One small download, no admin rights.** A single `.exe` installs everything for your Windows
   user in a few seconds. A portable version is available too.

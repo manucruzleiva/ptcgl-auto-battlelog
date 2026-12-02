@@ -74,10 +74,6 @@ namespace PtcglAutoBattleLog.Core
         /// <summary>Why the last write failed; null again after a successful one.</summary>
         public string LastError { get; private set; }
 
-        /// <summary>The text and match of the last battle log written.</summary>
-        public string LastSavedText => _lastSavedText;
-        public MatchRecord LastSavedRecord { get; private set; }
-
         private sealed class Session
         {
             public MatchRecord Record = new MatchRecord();
@@ -233,7 +229,6 @@ namespace PtcglAutoBattleLog.Core
                 s.Text = text;
                 s.Capture = capture;
                 _lastSavedText = text;
-                LastSavedRecord = s.Record;
                 LastSavedPath = path;
                 LastSavedUtc = nowUtc;
                 LastError = null;

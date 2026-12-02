@@ -139,10 +139,6 @@ namespace PtcglAutoBattleLog
         private bool _reportedMissing;
         private string _lastTickError;
 
-        /// <summary>When the battle log last saved was written: rival-cards.txt follows each save.</summary>
-        private DateTime? _rivalFor;
-        private bool _rivalFileWarned;
-
         public void Init(string folder, bool saveManual, Func<SealMode> sealMode, string gameVersion, bool dumpMatchFields)
         {
             _store = new LogStore(folder);
@@ -214,7 +210,6 @@ namespace PtcglAutoBattleLog
                     {
                         _watcher.Tick(now);
                         _lastTickError = null;
-                        WriteRivalCards();
                     }
                     else if (!_reportedMissing && Time.unscaledTime - _startedAt > MissingAfterSeconds)
                     {
@@ -229,31 +224,6 @@ namespace PtcglAutoBattleLog
                     _lastTickError = e.Message;
                 }
                 ReportStatus(now);
-            }
-        }
-
-        /// <summary>
-        /// The rival's cards of the match just saved, for the client's Rival page. The game only
-        /// hands the battle log over at game over, so this is the end-of-match list.
-        /// </summary>
-        private void WriteRivalCards()
-        {
-            if (_status == null || _watcher.LastSavedUtc == _rivalFor || _watcher.LastSavedText == null) return;
-            _rivalFor = _watcher.LastSavedUtc;
-            var match = _watcher.LastSavedRecord;
-            var rival = RivalCards.RivalIn(_watcher.LastSavedText, match.OpponentName, match.MyName);
-            if (rival == null) return;
-            var path = Path.Combine(Path.GetDirectoryName(_status.Path), RivalCards.FileName);
-            try
-            {
-                File.WriteAllText(path + ".tmp", RivalCards.ToText(rival, RivalCards.Parse(_watcher.LastSavedText, rival)), new System.Text.UTF8Encoding(false));
-                if (File.Exists(path)) File.Replace(path + ".tmp", path, null);
-                else File.Move(path + ".tmp", path);
-            }
-            catch (Exception e)
-            {
-                if (!_rivalFileWarned) Plugin.Log.LogWarning("rival cards not written: " + e.Message);
-                _rivalFileWarned = true;
             }
         }
 
