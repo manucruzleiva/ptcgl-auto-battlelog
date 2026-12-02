@@ -1,6 +1,6 @@
 [package]
 name = "pab-core"
-description = "Platform-independent logic of the PTCGL Auto Battle Log tray app"
+description = "Platform-independent logic of the TCGKB Client tray app (formerly PTCGL Auto Battle Log)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

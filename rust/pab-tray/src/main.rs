@@ -29,7 +29,9 @@ mod uploads;
 #[cfg(windows)]
 mod win;
 
-pub const PRODUCT_NAME: &str = "PTCGL Auto Battle Log";
+pub const PRODUCT_NAME: &str = "TCGKB Client";
+/// The name before 2.1: the Start menu shortcut of an older install still has it.
+pub const OLD_PRODUCT_NAME: &str = "PTCGL Auto Battle Log";
 pub const PUBLISHER: &str = "manucruzleiva";
 pub const GAME_NAME: &str = "Pokémon TCG Live";
 /// build.sh passes the release's version and repository (forks update from themselves).
@@ -185,8 +187,11 @@ fn run() -> i32 {
             }
             first_run = true;
         }
-    } else if let Err(e) = win::registry::register_uninstall_entry(&session.paths()) {
-        log::error("Could not refresh the Apps & Features entry", e);
+    } else {
+        if let Err(e) = win::registry::register_uninstall_entry(&session.paths()) {
+            log::error("Could not refresh the Apps & Features entry", e);
+        }
+        installer::rename_start_menu_shortcut(&session.paths());
     }
     if exit_requested() {
         return 0;

@@ -1,7 +1,7 @@
 //! JSON exactly as the C# tray's Json.Write (DataContractJsonSerializer through an indented
 //! JsonReaderWriterFactory writer) spells it: CRLF, two-space indent, `"key": value`, empty lists
 //! as `[ ]`, and `/`, U+0085, U+2028, U+2029 and every UTF-16 surrogate escaped. Byte-for-byte
-//! matters: the Pokematch uploader keys "already sent" on the SHA-256 of this text.
+//! matters: the state files must stay the C# tray's, byte for byte.
 //! Checked against tests/golden/escape.json, written by the C# code (tests/RustGoldens).
 
 use serde::Serialize;

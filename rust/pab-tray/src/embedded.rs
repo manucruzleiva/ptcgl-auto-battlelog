@@ -40,7 +40,7 @@ mod tests {
     fn texts_are_embedded() {
         assert!(super::disclaimer_text().len() > 500);
         let licenses = super::licenses_text();
-        assert!(licenses.contains("LICENSE of PTCGL Auto Battle Log") && licenses.contains("GNU LESSER GENERAL PUBLIC LICENSE"));
+        assert!(licenses.contains("LICENSE of TCGKB Client") && licenses.contains("GNU LESSER GENERAL PUBLIC LICENSE"));
         assert!(!licenses.contains("\r\r") && super::APP_ICON.starts_with(&[0, 0, 1, 0]));
     }
 }

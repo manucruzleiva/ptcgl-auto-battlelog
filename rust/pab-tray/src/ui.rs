@@ -1,7 +1,7 @@
-//! The app's windows (egui): the tcgkb sign-in (TcgkbConnectDialog), the Pokematch API token box
-//! (PokematchTokenDialog) and the text windows (disclaimer, licenses). They run one at a time on a
-//! thread of their own, so the tray icon keeps answering while one is open; winit allows one event
-//! loop per process, which eframe keeps on that thread and reuses for every window.
+//! The app's windows (egui): the tcgkb sign-in (TcgkbConnectDialog) and the text windows
+//! (disclaimer, licenses). They run one at a time on a thread of their own, so the tray icon keeps
+//! answering while one is open; winit allows one event loop per process, which eframe keeps on that
+//! thread and reuses for every window.
 use crate::uploads::Clients;
 use crate::win::dialogs;
 use crate::{lock, log, PRODUCT_NAME};
@@ -146,50 +146,6 @@ pub fn show_text(title: &str, intro: &str, text: String) {
             }
         });
     });
-}
-
-/// "Set API token...": the player pastes the token made on Pokematch's API Tokens page. The box
-/// hides what is typed. The cleaned token, or None when cancelled.
-pub fn ask_pokematch_token() -> Option<String> {
-    let result: Arc<Mutex<Option<String>>> = Arc::default();
-    let out = result.clone();
-    let (mut text, mut visible, mut error) = (String::new(), false, false);
-    show("Pokematch API token", [480.0, 300.0], move |ui| {
-        ui.label(
-            "Make a token on Pokematch (Profile Settings > Account > API Tokens, for example named \"PTCGL uploader\") and paste it here. \
-             It is kept encrypted on this computer for your Windows user, and sent only to Pokematch.\n\n\
-             Changing your Pokematch password revokes the token: then set a new one here.",
-        );
-        ui.add_space(8.0);
-        let edit = ui.add(egui::TextEdit::singleline(&mut text).password(!visible).desired_width(f32::INFINITY).hint_text("API token"));
-        edit.request_focus();
-        ui.checkbox(&mut visible, "Show the token");
-        if error {
-            ui.colored_label(egui::Color32::from_rgb(230, 90, 80), "That does not look like a token: paste only the token itself, without spaces.");
-        }
-        ui.add_space(8.0);
-        let mut save = ui.input(|i| i.key_pressed(egui::Key::Enter));
-        buttons(ui, |ui| {
-            if ui.button("Cancel").clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
-                close(ui);
-            }
-            save |= ui.button("Save").clicked();
-            if ui.button("Open Pokematch").clicked() {
-                crate::win::shell::open(pab_core::pokematch::TOKENS_PAGE);
-            }
-        });
-        if save {
-            match pab_core::tokens::clean_pokematch_token(&text) {
-                Some(t) => {
-                    *lock(&out) = Some(t);
-                    close(ui);
-                }
-                None => error = true,
-            }
-        }
-    });
-    let token = lock(&result).take();
-    token
 }
 
 #[derive(Default)]

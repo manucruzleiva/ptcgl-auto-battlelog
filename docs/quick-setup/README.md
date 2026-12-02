@@ -8,7 +8,6 @@ the guides from here instead of keeping their own copy.
 |---|---|---|
 | `install` | [Install PAB](install.md) | Saving battle logs on your PC, nothing uploaded |
 | `tcgkb` | [Get started in 5 minutes](tcgkb.md) | Uploading matches to the [tcgkb](https://tcgkb.app) ranking |
-| `pokematch` | [Upload your matches to Pokematch](pokematch.md) | Adding matches to your [Pokematch](https://pokematch-vslogger.onrender.com/) logs |
 
 Every guide is in English, Spanish, Portuguese, French, German, Italian, Japanese, Korean and
 Chinese. The app's own labels ("Set API token...") stay in English in every language, as in the app.

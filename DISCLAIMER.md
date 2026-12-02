@@ -1,6 +1,6 @@
 # Disclaimer
 
-PTCGL Auto Battle Log is an unofficial, free and open-source fan project. It is provided "as is",
+TCGKB Client (formerly PTCGL Auto Battle Log) is an unofficial, free and open-source fan project. It is provided "as is",
 without warranty of any kind (see LICENSE).
 
 It works by loading a BepInEx plugin into the Pokémon TCG Live client. Modifying the game client
@@ -24,8 +24,8 @@ and each log's seal names the deck it was played with.
 What it does not do: it does not take part in the battle. It does not show you any information,
 does not automate any game action, and does not change cards, decks, matches or results. It sends
 nothing to The Pokémon Company. Its only network traffic is the tray app checking this project's
-GitHub releases for updates and, only if you choose them, requests to tcgkb.app (when you sign in to a
-tcgkb account) and to Pokematch (when you set a Pokematch API token).
+GitHub releases for updates and, only if you choose it, requests to tcgkb.app (when you sign in to a
+tcgkb account).
 
 tcgkb.app is a separate site by the same author, not part of this app, and signing in to it is
 optional and off by default. Signing in links this computer to your tcgkb account; the app never
@@ -36,14 +36,6 @@ the global meta. Every PTCGL account that played those matches on this computer 
 tcgkb account. The logs contain both players' display names, your deck name, the match id, the
 plays of the match and the hashed account ids. Nothing is sent before you sign in, and you can turn
 uploads off or disconnect at any time.
-
-Pokematch (pokematch-vslogger.onrender.com) is a separate site, not part of this app, and uploading
-to it is optional and off by default. If you set a Pokematch API token and turn uploads on, the app
-adds each finished match from then on (victory or defeat) to your Pokematch logs: your deck name,
-the result and the date. Your opponent's name and the battle log text are not sent. Older matches
-are sent only if you choose "Upload past battle logs". The token is kept encrypted on your computer
-and sent only to Pokematch. You can turn uploads off or remove the token at any time; logs already on Pokematch are
-then managed there.
 
 This project is not affiliated with, endorsed, sponsored or approved by Nintendo, The Pokémon
 Company, The Pokémon Company International, Creatures Inc. or GAME FREAK inc. Pokémon and Pokémon

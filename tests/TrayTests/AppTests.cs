@@ -62,7 +62,7 @@ static partial class Program
         Check(Disclaimer.IsAccepted(1) && Disclaimer.IsAccepted(4) && Disclaimer.IsAccepted(Disclaimer.Version + 1), "accepted once, any version -> never asked again");
         var md = File.ReadAllText(Path.Combine(RepoRoot(), "DISCLAIMER.md"));
         var plain = Disclaimer.ToPlainText(md);
-        Check(md.Contains("Pokematch") && md.Contains("tcgkb.app"), "it names every place the app can send logs to");
+        Check(md.Contains("tcgkb.app") && !md.Contains("Pokematch"), "it names the only place the app can send logs to (the released Rust tray has no Pokematch upload)");
         var paragraphs = plain.Split(new[] { "\r\n\r\n" }, StringSplitOptions.None);
         Check(paragraphs[0] == "Disclaimer", "heading without '#': " + paragraphs[0]);
         Check(!plain.Contains("#") && !plain.Contains("**") && !plain.Contains("`"), "no Markdown marks left");

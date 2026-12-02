@@ -75,26 +75,26 @@
     {
       "id": "install",
       "title": {
-        "en": "Install PAB",
-        "es": "Instala PAB",
-        "pt": "Instale o PAB",
-        "fr": "Installer PAB",
-        "de": "PAB installieren",
-        "it": "Installa PAB",
-        "ja": "PAB をインストール",
-        "ko": "PAB 설치하기",
-        "zh": "安装 PAB"
+        "en": "Install TCGKB Client",
+        "es": "Instala TCGKB Client",
+        "pt": "Instale o TCGKB Client",
+        "fr": "Installer TCGKB Client",
+        "de": "TCGKB Client installieren",
+        "it": "Installa TCGKB Client",
+        "ja": "TCGKB Client をインストール",
+        "ko": "TCGKB Client 설치하기",
+        "zh": "安装 TCGKB Client"
       },
       "subtitle": {
-        "en": "Download PAB and it saves the battle log of every PTCGL match on your PC, on its own.",
-        "es": "Descarga PAB y guarda solo el battle log de cada partida de PTCGL en tu PC.",
-        "pt": "Baixe o PAB e ele salva sozinho o battle log de cada partida do PTCGL no seu PC.",
-        "fr": "Téléchargez PAB : il enregistre tout seul le battle log de chaque partie PTCGL sur votre PC.",
-        "de": "Lade PAB herunter, und es speichert das Battle Log jedes PTCGL-Matches automatisch auf deinem PC.",
-        "it": "Scarica PAB e salverà da solo il battle log di ogni partita di PTCGL sul tuo PC.",
-        "ja": "PAB をダウンロードすると、PTCGL の毎試合のバトルログが PC に自動で保存されます。",
+        "en": "Download TCGKB Client and it saves the battle log of every PTCGL match on your PC, on its own.",
+        "es": "Descarga TCGKB Client y guarda solo el battle log de cada partida de PTCGL en tu PC.",
+        "pt": "Baixe o TCGKB Client e ele salva sozinho o battle log de cada partida do PTCGL no seu PC.",
+        "fr": "Téléchargez TCGKB Client : il enregistre tout seul le battle log de chaque partie PTCGL sur votre PC.",
+        "de": "Lade TCGKB Client herunter, und es speichert das Battle Log jedes PTCGL-Matches automatisch auf deinem PC.",
+        "it": "Scarica TCGKB Client e salverà da solo il battle log di ogni partita di PTCGL sul tuo PC.",
+        "ja": "TCGKB Client をダウンロードすると、PTCGL の毎試合のバトルログが PC に自動で保存されます。",
         "ko": "PAB를 다운로드하면 PTCGL 모든 경기의 배틀 로그가 PC에 자동으로 저장됩니다.",
-        "zh": "下载 PAB 后，PTCGL 每场对战的对战记录都会自动保存到你的电脑。"
+        "zh": "下载 TCGKB Client 后，PTCGL 每场对战的对战记录都会自动保存到你的电脑。"
       },
       "steps": [
         "download",
@@ -116,15 +116,15 @@
         "zh": "5 分钟快速上手"
       },
       "subtitle": {
-        "en": "Install PAB, sign in once and your PTCGL matches upload to the ranking on their own.",
-        "es": "Instala PAB, inicia sesión una vez y tus partidas de PTCGL se suben solas al ranking.",
-        "pt": "Instale o PAB, entre uma vez e suas partidas do PTCGL vão sozinhas para o ranking.",
-        "fr": "Installez PAB, connectez-vous une fois et vos parties PTCGL s'envoient toutes seules au classement.",
-        "de": "Installiere PAB, melde dich einmal an und deine PTCGL-Partien landen von selbst in der Rangliste.",
-        "it": "Installa PAB, accedi una volta e le tue partite di PTCGL finiscono da sole in classifica.",
-        "ja": "PAB をインストールして一度ログインするだけで、PTCGL の対戦が自動でランキングにアップロードされます。",
+        "en": "Install TCGKB Client, sign in once and your PTCGL matches upload to the ranking on their own.",
+        "es": "Instala TCGKB Client, inicia sesión una vez y tus partidas de PTCGL se suben solas al ranking.",
+        "pt": "Instale o TCGKB Client, entre uma vez e suas partidas do PTCGL vão sozinhas para o ranking.",
+        "fr": "Installez TCGKB Client, connectez-vous une fois et vos parties PTCGL s'envoient toutes seules au classement.",
+        "de": "Installiere TCGKB Client, melde dich einmal an und deine PTCGL-Partien landen von selbst in der Rangliste.",
+        "it": "Installa TCGKB Client, accedi una volta e le tue partite di PTCGL finiscono da sole in classifica.",
+        "ja": "TCGKB Client をインストールして一度ログインするだけで、PTCGL の対戦が自動でランキングにアップロードされます。",
         "ko": "PAB를 설치하고 한 번만 로그인하면 PTCGL 대전이 자동으로 랭킹에 올라갑니다.",
-        "zh": "安装 PAB 并登录一次，你的 PTCGL 对战就会自动上传到排名。"
+        "zh": "安装 TCGKB Client 并登录一次，你的 PTCGL 对战就会自动上传到排名。"
       },
       "steps": [
         "tcgkb-account",
@@ -134,41 +134,6 @@
         "tcgkb-approve",
         "play",
         "tcgkb-done"
-      ]
-    },
-    {
-      "id": "pokematch",
-      "title": {
-        "en": "Upload your matches to Pokematch",
-        "es": "Sube tus partidas a Pokematch",
-        "pt": "Envie suas partidas ao Pokematch",
-        "fr": "Envoyez vos parties sur Pokematch",
-        "de": "Lade deine Matches zu Pokematch hoch",
-        "it": "Carica le tue partite su Pokematch",
-        "ja": "試合を Pokematch にアップロード",
-        "ko": "경기를 Pokematch에 업로드하기",
-        "zh": "将对战上传到 Pokematch"
-      },
-      "subtitle": {
-        "en": "Install PAB, give it a Pokematch API token and every match you finish is added to your Pokematch logs on its own.",
-        "es": "Instala PAB, dale un token de API de Pokematch y cada partida que termines se agrega sola a tus registros de Pokematch.",
-        "pt": "Instale o PAB, dê a ele um token de API do Pokematch e cada partida que você terminar é adicionada sozinha aos seus registros no Pokematch.",
-        "fr": "Installez PAB, donnez-lui un jeton d'API Pokematch et chaque partie terminée s'ajoute toute seule à vos logs Pokematch.",
-        "de": "Installiere PAB, gib ihm ein Pokematch-API-Token, und jedes beendete Match landet automatisch in deinen Pokematch-Logs.",
-        "it": "Installa PAB, dagli un token API di Pokematch e ogni partita che finisci viene aggiunta da sola ai tuoi log di Pokematch.",
-        "ja": "PAB をインストールして Pokematch の API トークンを設定すると、終わった試合が自動で Pokematch のログに追加されます。",
-        "ko": "PAB를 설치하고 Pokematch API 토큰을 넣으면 끝난 경기가 자동으로 Pokematch 기록에 추가됩니다.",
-        "zh": "安装 PAB 并填入 Pokematch API 令牌，之后每场结束的对战都会自动加入你的 Pokematch 记录。"
-      },
-      "steps": [
-        "pokematch-token",
-        "download",
-        "install",
-        "play",
-        "pokematch-set-token",
-        "pokematch-auto-upload",
-        "pokematch-past",
-        "pokematch-done"
       ]
     }
   ],
@@ -258,26 +223,26 @@
         "zh": "在电脑上"
       },
       "short": {
-        "en": "Download PAB",
-        "es": "Descarga PAB",
-        "pt": "Baixe o PAB",
-        "fr": "Téléchargez PAB",
-        "de": "PAB herunterladen",
-        "it": "Scarica PAB",
-        "ja": "PAB をダウンロード",
-        "ko": "PAB 다운로드",
-        "zh": "下载 PAB"
+        "en": "Download TCGKB Client",
+        "es": "Descarga TCGKB Client",
+        "pt": "Baixe o TCGKB Client",
+        "fr": "Téléchargez TCGKB Client",
+        "de": "TCGKB Client herunterladen",
+        "it": "Scarica TCGKB Client",
+        "ja": "TCGKB Client をダウンロード",
+        "ko": "TCGKB Client 다운로드",
+        "zh": "下载 TCGKB Client"
       },
       "title": {
-        "en": "Download PAB and open it",
-        "es": "Descarga PAB y ábrelo",
-        "pt": "Baixe o PAB e abra",
-        "fr": "Téléchargez PAB et ouvrez-le",
-        "de": "Lade PAB herunter und öffne es",
-        "it": "Scarica PAB e aprilo",
-        "ja": "PAB をダウンロードして開く",
+        "en": "Download TCGKB Client and open it",
+        "es": "Descarga TCGKB Client y ábrelo",
+        "pt": "Baixe o TCGKB Client e abra",
+        "fr": "Téléchargez TCGKB Client et ouvrez-le",
+        "de": "Lade TCGKB Client herunter und öffne es",
+        "it": "Scarica TCGKB Client e aprilo",
+        "ja": "TCGKB Client をダウンロードして開く",
         "ko": "PAB를 다운로드하고 실행하기",
-        "zh": "下载并打开 PAB"
+        "zh": "下载并打开 TCGKB Client"
       },
       "body": {
         "en": "Download PtcglAutoBattleLog.exe and double-click it. Windows may show a blue warning because the app is new: click “More info”, then “Run anyway”.",
@@ -291,15 +256,15 @@
         "zh": "下载 PtcglAutoBattleLog.exe 并双击打开。由于应用较新，Windows 可能会显示蓝色警告：点击“更多信息”，然后点击“仍要运行”。"
       },
       "tip": {
-        "en": "Don't run it as administrator: PAB installs for your user only.",
-        "es": "No lo abras como administrador: PAB se instala solo para tu usuario.",
-        "pt": "Não abra como administrador: o PAB se instala só para o seu usuário.",
-        "fr": "Ne le lancez pas en administrateur : PAB s'installe pour votre utilisateur uniquement.",
-        "de": "Nicht als Administrator ausführen: PAB installiert sich nur für deinen Benutzer.",
-        "it": "Non avviarlo come amministratore: PAB si installa solo per il tuo utente.",
-        "ja": "管理者として実行しないでください。PAB はあなたのユーザーにだけインストールされます。",
+        "en": "Don't run it as administrator: TCGKB Client installs for your user only.",
+        "es": "No lo abras como administrador: TCGKB Client se instala solo para tu usuario.",
+        "pt": "Não abra como administrador: o TCGKB Client se instala só para o seu usuário.",
+        "fr": "Ne le lancez pas en administrateur : TCGKB Client s'installe pour votre utilisateur uniquement.",
+        "de": "Nicht als Administrator ausführen: TCGKB Client installiert sich nur für deinen Benutzer.",
+        "it": "Non avviarlo come amministratore: TCGKB Client si installa solo per il tuo utente.",
+        "ja": "管理者として実行しないでください。TCGKB Client はあなたのユーザーにだけインストールされます。",
         "ko": "관리자 권한으로 실행하지 마세요. PAB는 현재 사용자에게만 설치됩니다.",
-        "zh": "不要以管理员身份运行：PAB 只为当前用户安装。"
+        "zh": "不要以管理员身份运行：TCGKB Client 只为当前用户安装。"
       },
       "alt": {
         "en": "Blue Windows SmartScreen warning with the Run anyway button",
@@ -315,15 +280,15 @@
       "cta": {
         "href": "https://github.com/manucruzleiva/ptcgl-auto-battlelog/releases/latest/download/PtcglAutoBattleLog.exe",
         "label": {
-          "en": "Download PAB for Windows",
-          "es": "Descargar PAB para Windows",
-          "pt": "Baixar PAB para Windows",
-          "fr": "Télécharger PAB pour Windows",
-          "de": "PAB für Windows herunterladen",
-          "it": "Scarica PAB per Windows",
-          "ja": "PAB（Windows 版）をダウンロード",
-          "ko": "Windows용 PAB 다운로드",
-          "zh": "下载 Windows 版 PAB"
+          "en": "Download TCGKB Client for Windows",
+          "es": "Descargar TCGKB Client para Windows",
+          "pt": "Baixar TCGKB Client para Windows",
+          "fr": "Télécharger TCGKB Client pour Windows",
+          "de": "TCGKB Client für Windows herunterladen",
+          "it": "Scarica TCGKB Client per Windows",
+          "ja": "TCGKB Client（Windows 版）をダウンロード",
+          "ko": "Windows용 TCGKB Client 다운로드",
+          "zh": "下载 Windows 版 TCGKB Client"
         }
       },
       "appText": []
@@ -352,15 +317,15 @@
         "zh": "接受说明并安装"
       },
       "body": {
-        "en": "PAB tells you what it does and what it sends. Click “I understand, install”. A yellow icon appears next to the Windows clock.",
-        "es": "PAB te muestra qué hace y qué envía. Toca “I understand, install”. Aparece un ícono amarillo junto al reloj de Windows.",
-        "pt": "O PAB mostra o que faz e o que envia. Clique em “I understand, install”. Um ícone amarelo aparece ao lado do relógio do Windows.",
-        "fr": "PAB vous explique ce qu'il fait et ce qu'il envoie. Cliquez sur “I understand, install”. Une icône jaune apparaît à côté de l'horloge de Windows.",
-        "de": "PAB erklärt dir, was es tut und was es sendet. Klicke auf “I understand, install”. Neben der Windows-Uhr erscheint ein gelbes Symbol.",
-        "it": "PAB ti spiega cosa fa e cosa invia. Clicca su “I understand, install”. Compare un'icona gialla accanto all'orologio di Windows.",
-        "ja": "PAB が何をして何を送信するかを表示します。“I understand, install” をクリックすると、Windows の時計の横に黄色いアイコンが表示されます。",
+        "en": "TCGKB Client tells you what it does and what it sends. Click “I understand, install”. A yellow icon appears next to the Windows clock.",
+        "es": "TCGKB Client te muestra qué hace y qué envía. Toca “I understand, install”. Aparece un ícono amarillo junto al reloj de Windows.",
+        "pt": "O TCGKB Client mostra o que faz e o que envia. Clique em “I understand, install”. Um ícone amarelo aparece ao lado do relógio do Windows.",
+        "fr": "TCGKB Client vous explique ce qu'il fait et ce qu'il envoie. Cliquez sur “I understand, install”. Une icône jaune apparaît à côté de l'horloge de Windows.",
+        "de": "TCGKB Client erklärt dir, was es tut und was es sendet. Klicke auf “I understand, install”. Neben der Windows-Uhr erscheint ein gelbes Symbol.",
+        "it": "TCGKB Client ti spiega cosa fa e cosa invia. Clicca su “I understand, install”. Compare un'icona gialla accanto all'orologio di Windows.",
+        "ja": "TCGKB Client が何をして何を送信するかを表示します。“I understand, install” をクリックすると、Windows の時計の横に黄色いアイコンが表示されます。",
         "ko": "PAB가 하는 일과 전송하는 정보를 알려 줍니다. “I understand, install”을 누르세요. Windows 시계 옆에 노란 아이콘이 나타납니다.",
-        "zh": "PAB 会告诉你它做什么以及发送什么。点击 “I understand, install”。Windows 时钟旁会出现一个黄色图标。"
+        "zh": "TCGKB Client 会告诉你它做什么以及发送什么。点击 “I understand, install”。Windows 时钟旁会出现一个黄色图标。"
       },
       "tip": {
         "en": "If you can't see the icon, look under the ^ arrow in the taskbar.",
@@ -374,15 +339,15 @@
         "zh": "如果看不到图标，请查看任务栏中 ^ 箭头里面。"
       },
       "alt": {
-        "en": "PAB notice window with the I understand, install button",
-        "es": "Ventana de aviso de PAB con el botón I understand, install",
-        "pt": "Janela de aviso do PAB com o botão I understand, install",
-        "fr": "Fenêtre d'avertissement de PAB avec le bouton I understand, install",
-        "de": "PAB-Hinweisfenster mit dem Button I understand, install",
-        "it": "Finestra di avviso di PAB con il pulsante I understand, install",
-        "ja": "I understand, install ボタンのある PAB の案内ウィンドウ",
-        "ko": "I understand, install 버튼이 있는 PAB 안내 창",
-        "zh": "带有 I understand, install 按钮的 PAB 说明窗口"
+        "en": "TCGKB Client notice window with the I understand, install button",
+        "es": "Ventana de aviso de TCGKB Client con el botón I understand, install",
+        "pt": "Janela de aviso do TCGKB Client com o botão I understand, install",
+        "fr": "Fenêtre d'avertissement de TCGKB Client avec le bouton I understand, install",
+        "de": "TCGKB Client-Hinweisfenster mit dem Button I understand, install",
+        "it": "Finestra di avviso di TCGKB Client con il pulsante I understand, install",
+        "ja": "I understand, install ボタンのある TCGKB Client の案内ウィンドウ",
+        "ko": "I understand, install 버튼이 있는 TCGKB Client 안내 창",
+        "zh": "带有 I understand, install 按钮的 TCGKB Client 说明窗口"
       },
       "appText": [
         "I understand, install"
@@ -412,15 +377,15 @@
         "zh": "在 PTCGL 中打一局"
       },
       "body": {
-        "en": "Open Pokémon TCG Live and play any match. When it ends you get a “battle log saved” notification: PAB is saving your matches.",
-        "es": "Abre Pokémon TCG Live y juega cualquier partida. Al terminar verás el aviso “battle log saved”: eso confirma que PAB está guardando tus partidas.",
-        "pt": "Abra o Pokémon TCG Live e jogue qualquer partida. Ao terminar você verá o aviso “battle log saved”: isso confirma que o PAB está salvando suas partidas.",
-        "fr": "Ouvrez Pokémon TCG Live et jouez n'importe quelle partie. À la fin, vous verrez la notification “battle log saved” : PAB enregistre bien vos parties.",
-        "de": "Öffne Pokémon TCG Live und spiele irgendeine Partie. Am Ende erscheint die Benachrichtigung “battle log saved”: PAB speichert deine Partien.",
-        "it": "Apri Pokémon TCG Live e gioca una partita qualsiasi. Alla fine vedrai la notifica “battle log saved”: vuol dire che PAB sta salvando le tue partite.",
-        "ja": "Pokémon TCG Live を開いて好きな対戦をプレイします。終わると “battle log saved” の通知が出ます。PAB が対戦を保存している合図です。",
+        "en": "Open Pokémon TCG Live and play any match. When it ends you get a “battle log saved” notification: TCGKB Client is saving your matches.",
+        "es": "Abre Pokémon TCG Live y juega cualquier partida. Al terminar verás el aviso “battle log saved”: eso confirma que TCGKB Client está guardando tus partidas.",
+        "pt": "Abra o Pokémon TCG Live e jogue qualquer partida. Ao terminar você verá o aviso “battle log saved”: isso confirma que o TCGKB Client está salvando suas partidas.",
+        "fr": "Ouvrez Pokémon TCG Live et jouez n'importe quelle partie. À la fin, vous verrez la notification “battle log saved” : TCGKB Client enregistre bien vos parties.",
+        "de": "Öffne Pokémon TCG Live und spiele irgendeine Partie. Am Ende erscheint die Benachrichtigung “battle log saved”: TCGKB Client speichert deine Partien.",
+        "it": "Apri Pokémon TCG Live e gioca una partita qualsiasi. Alla fine vedrai la notifica “battle log saved”: vuol dire che TCGKB Client sta salvando le tue partite.",
+        "ja": "Pokémon TCG Live を開いて好きな対戦をプレイします。終わると “battle log saved” の通知が出ます。TCGKB Client が対戦を保存している合図です。",
         "ko": "Pokémon TCG Live를 열고 아무 대전이나 하세요. 대전이 끝나면 “battle log saved” 알림이 표시됩니다. PAB가 대전을 저장하고 있다는 뜻입니다.",
-        "zh": "打开 Pokémon TCG Live，随便打一局。结束时会收到 “battle log saved” 通知：说明 PAB 正在保存你的对战。"
+        "zh": "打开 Pokémon TCG Live，随便打一局。结束时会收到 “battle log saved” 通知：说明 TCGKB Client 正在保存你的对战。"
       },
       "tip": {
         "en": "If the game was open while you installed, close it and open it again.",
@@ -472,48 +437,48 @@
         "zh": "登录 TCGKB"
       },
       "title": {
-        "en": "Sign in to TCGKB from PAB",
-        "es": "Inicia sesión en TCGKB desde PAB",
-        "pt": "Entre no TCGKB pelo PAB",
-        "fr": "Connectez-vous à TCGKB depuis PAB",
-        "de": "Melde dich in PAB bei TCGKB an",
-        "it": "Accedi a TCGKB da PAB",
-        "ja": "PAB から TCGKB にログイン",
+        "en": "Sign in to TCGKB from TCGKB Client",
+        "es": "Inicia sesión en TCGKB desde TCGKB Client",
+        "pt": "Entre no TCGKB pelo TCGKB Client",
+        "fr": "Connectez-vous à TCGKB depuis TCGKB Client",
+        "de": "Melde dich in TCGKB Client bei TCGKB an",
+        "it": "Accedi a TCGKB da TCGKB Client",
+        "ja": "TCGKB Client から TCGKB にログイン",
         "ko": "PAB에서 TCGKB에 로그인하기",
-        "zh": "在 PAB 中登录 TCGKB"
+        "zh": "在 TCGKB Client 中登录 TCGKB"
       },
       "body": {
-        "en": "Right after installing, PAB asks “Sign in to tcgkb.app to upload your matches?”: click “Yes” and your browser opens. That is the only setup: automatic uploads are already on, and every PTCGL account you play with on this PC is added to your account.",
-        "es": "Justo después de instalar, PAB pregunta “Sign in to tcgkb.app to upload your matches?”: toca “Yes” y se abre tu navegador. Es lo único que hay que configurar: la subida automática ya viene activada y cada cuenta de PTCGL con la que juegues en este PC se suma a tu cuenta.",
-        "pt": "Logo depois de instalar, o PAB pergunta “Sign in to tcgkb.app to upload your matches?”: clique em “Yes” e seu navegador abre. É a única configuração: o envio automático já vem ativado e cada conta do PTCGL com que você jogar neste PC é adicionada à sua conta.",
-        "fr": "Juste après l'installation, PAB demande “Sign in to tcgkb.app to upload your matches?” : cliquez sur “Yes” et votre navigateur s'ouvre. C'est le seul réglage : l'envoi automatique est déjà activé et chaque compte PTCGL avec lequel vous jouez sur ce PC est ajouté à votre compte.",
-        "de": "Direkt nach der Installation fragt PAB “Sign in to tcgkb.app to upload your matches?”: klicke auf “Yes”, und dein Browser öffnet sich. Mehr ist nicht einzurichten: Der automatische Upload ist schon an, und jedes PTCGL-Konto, mit dem du auf diesem PC spielst, wird deinem Konto hinzugefügt.",
-        "it": "Subito dopo l'installazione, PAB chiede “Sign in to tcgkb.app to upload your matches?”: clicca su “Yes” e si apre il browser. È l'unica impostazione: il caricamento automatico è già attivo e ogni account PTCGL con cui giochi su questo PC viene aggiunto al tuo account.",
-        "ja": "インストール直後に PAB が “Sign in to tcgkb.app to upload your matches?” と聞くので、“Yes” をクリックするとブラウザが開きます。設定はこれだけです。自動アップロードは最初からオンで、この PC でプレイする PTCGL アカウントはすべてあなたのアカウントに追加されます。",
+        "en": "Right after installing, TCGKB Client asks “Sign in to tcgkb.app to upload your matches?”: click “Yes” and your browser opens. That is the only setup: automatic uploads are already on, and every PTCGL account you play with on this PC is added to your account.",
+        "es": "Justo después de instalar, TCGKB Client pregunta “Sign in to tcgkb.app to upload your matches?”: toca “Yes” y se abre tu navegador. Es lo único que hay que configurar: la subida automática ya viene activada y cada cuenta de PTCGL con la que juegues en este PC se suma a tu cuenta.",
+        "pt": "Logo depois de instalar, o TCGKB Client pergunta “Sign in to tcgkb.app to upload your matches?”: clique em “Yes” e seu navegador abre. É a única configuração: o envio automático já vem ativado e cada conta do PTCGL com que você jogar neste PC é adicionada à sua conta.",
+        "fr": "Juste après l'installation, TCGKB Client demande “Sign in to tcgkb.app to upload your matches?” : cliquez sur “Yes” et votre navigateur s'ouvre. C'est le seul réglage : l'envoi automatique est déjà activé et chaque compte PTCGL avec lequel vous jouez sur ce PC est ajouté à votre compte.",
+        "de": "Direkt nach der Installation fragt TCGKB Client “Sign in to tcgkb.app to upload your matches?”: klicke auf “Yes”, und dein Browser öffnet sich. Mehr ist nicht einzurichten: Der automatische Upload ist schon an, und jedes PTCGL-Konto, mit dem du auf diesem PC spielst, wird deinem Konto hinzugefügt.",
+        "it": "Subito dopo l'installazione, TCGKB Client chiede “Sign in to tcgkb.app to upload your matches?”: clicca su “Yes” e si apre il browser. È l'unica impostazione: il caricamento automatico è già attivo e ogni account PTCGL con cui giochi su questo PC viene aggiunto al tuo account.",
+        "ja": "インストール直後に TCGKB Client が “Sign in to tcgkb.app to upload your matches?” と聞くので、“Yes” をクリックするとブラウザが開きます。設定はこれだけです。自動アップロードは最初からオンで、この PC でプレイする PTCGL アカウントはすべてあなたのアカウントに追加されます。",
         "ko": "설치 직후 PAB가 “Sign in to tcgkb.app to upload your matches?”라고 묻습니다. “Yes”를 누르면 브라우저가 열립니다. 설정은 이것뿐입니다. 자동 업로드는 이미 켜져 있고, 이 PC에서 플레이하는 모든 PTCGL 계정이 내 계정에 추가됩니다.",
-        "zh": "安装完成后，PAB 会询问 “Sign in to tcgkb.app to upload your matches?”：点击 “Yes”，浏览器就会打开。这是唯一需要设置的步骤：自动上传默认开启，你在这台电脑上使用的每个 PTCGL 账号都会加入你的账号。"
+        "zh": "安装完成后，TCGKB Client 会询问 “Sign in to tcgkb.app to upload your matches?”：点击 “Yes”，浏览器就会打开。这是唯一需要设置的步骤：自动上传默认开启，你在这台电脑上使用的每个 PTCGL 账号都会加入你的账号。"
       },
       "tip": {
-        "en": "Closed it? Right-click the PAB icon, open “tcgkb account” and choose “Sign in to tcgkb...”.",
-        "es": "¿Lo cerraste? Haz clic derecho en el ícono de PAB, entra a “tcgkb account” y elige “Sign in to tcgkb...”.",
-        "pt": "Fechou? Clique com o botão direito no ícone do PAB, abra “tcgkb account” e escolha “Sign in to tcgkb...”.",
-        "fr": "Vous l'avez fermé ? Faites un clic droit sur l'icône de PAB, ouvrez “tcgkb account” et choisissez “Sign in to tcgkb...”.",
-        "de": "Geschlossen? Rechtsklicke auf das PAB-Symbol, öffne “tcgkb account” und wähle “Sign in to tcgkb...”.",
-        "it": "L'hai chiuso? Clic destro sull'icona di PAB, apri “tcgkb account” e scegli “Sign in to tcgkb...”.",
-        "ja": "閉じてしまった場合は、PAB のアイコンを右クリックし、“tcgkb account” から “Sign in to tcgkb...” を選びます。",
-        "ko": "창을 닫았다면 PAB 아이콘을 오른쪽 클릭하고 “tcgkb account”에서 “Sign in to tcgkb...”를 선택하세요.",
-        "zh": "关掉了？右键点击 PAB 图标，打开 “tcgkb account” 并选择 “Sign in to tcgkb...”。"
+        "en": "Closed it? Right-click the TCGKB Client icon, open “tcgkb account” and choose “Sign in to tcgkb...”.",
+        "es": "¿Lo cerraste? Haz clic derecho en el ícono de TCGKB Client, entra a “tcgkb account” y elige “Sign in to tcgkb...”.",
+        "pt": "Fechou? Clique com o botão direito no ícone do TCGKB Client, abra “tcgkb account” e escolha “Sign in to tcgkb...”.",
+        "fr": "Vous l'avez fermé ? Faites un clic droit sur l'icône de TCGKB Client, ouvrez “tcgkb account” et choisissez “Sign in to tcgkb...”.",
+        "de": "Geschlossen? Rechtsklicke auf das TCGKB Client-Symbol, öffne “tcgkb account” und wähle “Sign in to tcgkb...”.",
+        "it": "L'hai chiuso? Clic destro sull'icona di TCGKB Client, apri “tcgkb account” e scegli “Sign in to tcgkb...”.",
+        "ja": "閉じてしまった場合は、TCGKB Client のアイコンを右クリックし、“tcgkb account” から “Sign in to tcgkb...” を選びます。",
+        "ko": "창을 닫았다면 TCGKB Client 아이콘을 오른쪽 클릭하고 “tcgkb account”에서 “Sign in to tcgkb...”를 선택하세요.",
+        "zh": "关掉了？右键点击 TCGKB Client 图标，打开 “tcgkb account” 并选择 “Sign in to tcgkb...”。"
       },
       "alt": {
-        "en": "PAB asks to sign in to tcgkb.app, with Yes highlighted",
-        "es": "PAB pregunta si quieres iniciar sesión en tcgkb.app, con Yes resaltado",
-        "pt": "O PAB pergunta se você quer entrar no tcgkb.app, com Yes destacado",
-        "fr": "PAB propose de se connecter à tcgkb.app, avec Yes en évidence",
-        "de": "PAB fragt nach der Anmeldung bei tcgkb.app, Yes hervorgehoben",
-        "it": "PAB chiede di accedere a tcgkb.app, con Yes evidenziato",
-        "ja": "tcgkb.app へのログインを確認する PAB の画面（Yes を強調）",
-        "ko": "tcgkb.app 로그인을 묻는 PAB 창, Yes 강조",
-        "zh": "PAB 询问是否登录 tcgkb.app，突出显示 Yes"
+        "en": "TCGKB Client asks to sign in to tcgkb.app, with Yes highlighted",
+        "es": "TCGKB Client pregunta si quieres iniciar sesión en tcgkb.app, con Yes resaltado",
+        "pt": "O TCGKB Client pergunta se você quer entrar no tcgkb.app, com Yes destacado",
+        "fr": "TCGKB Client propose de se connecter à tcgkb.app, avec Yes en évidence",
+        "de": "TCGKB Client fragt nach der Anmeldung bei tcgkb.app, Yes hervorgehoben",
+        "it": "TCGKB Client chiede di accedere a tcgkb.app, con Yes evidenziato",
+        "ja": "tcgkb.app へのログインを確認する TCGKB Client の画面（Yes を強調）",
+        "ko": "tcgkb.app 로그인을 묻는 TCGKB Client 창, Yes 강조",
+        "zh": "TCGKB Client 询问是否登录 tcgkb.app，突出显示 Yes"
       },
       "appText": [
         "Sign in to tcgkb.app to upload your matches?",
@@ -545,15 +510,15 @@
         "zh": "在 tcgkb.app 上批准代码"
       },
       "body": {
-        "en": "PAB shows a code and tcgkb.app shows another. If they match, click “Approve”. PAB never sees your password.",
-        "es": "PAB muestra un código y tcgkb.app muestra otro. Si son iguales, toca “Aprobar”. PAB nunca ve tu contraseña.",
-        "pt": "O PAB mostra um código e o tcgkb.app mostra outro. Se forem iguais, clique em “Aprovar”. O PAB nunca vê sua senha.",
-        "fr": "PAB affiche un code et tcgkb.app en affiche un autre. S'ils sont identiques, cliquez sur “Approuver”. PAB ne voit jamais votre mot de passe.",
-        "de": "PAB zeigt einen Code und tcgkb.app einen weiteren. Wenn sie übereinstimmen, klicke auf “Bestätigen”. PAB sieht nie dein Passwort.",
-        "it": "PAB mostra un codice e tcgkb.app ne mostra un altro. Se coincidono, clicca su “Approva”. PAB non vede mai la tua password.",
-        "ja": "PAB と tcgkb.app にそれぞれコードが表示されます。一致していれば “承認” をクリックします。PAB があなたのパスワードを見ることはありません。",
+        "en": "TCGKB Client shows a code and tcgkb.app shows another. If they match, click “Approve”. TCGKB Client never sees your password.",
+        "es": "TCGKB Client muestra un código y tcgkb.app muestra otro. Si son iguales, toca “Aprobar”. TCGKB Client nunca ve tu contraseña.",
+        "pt": "O TCGKB Client mostra um código e o tcgkb.app mostra outro. Se forem iguais, clique em “Aprovar”. O TCGKB Client nunca vê sua senha.",
+        "fr": "TCGKB Client affiche un code et tcgkb.app en affiche un autre. S'ils sont identiques, cliquez sur “Approuver”. TCGKB Client ne voit jamais votre mot de passe.",
+        "de": "TCGKB Client zeigt einen Code und tcgkb.app einen weiteren. Wenn sie übereinstimmen, klicke auf “Bestätigen”. TCGKB Client sieht nie dein Passwort.",
+        "it": "TCGKB Client mostra un codice e tcgkb.app ne mostra un altro. Se coincidono, clicca su “Approva”. TCGKB Client non vede mai la tua password.",
+        "ja": "TCGKB Client と tcgkb.app にそれぞれコードが表示されます。一致していれば “承認” をクリックします。TCGKB Client があなたのパスワードを見ることはありません。",
         "ko": "PAB와 tcgkb.app에 각각 코드가 표시됩니다. 두 코드가 같으면 “승인”을 누르세요. PAB는 비밀번호를 절대 보지 않습니다.",
-        "zh": "PAB 会显示一个代码，tcgkb.app 也会显示一个。如果两者一致，点击“批准”。PAB 永远不会看到你的密码。"
+        "zh": "TCGKB Client 会显示一个代码，tcgkb.app 也会显示一个。如果两者一致，点击“批准”。TCGKB Client 永远不会看到你的密码。"
       },
       "tip": {
         "en": "You can disconnect this PC any time from your profile.",
@@ -567,15 +532,15 @@
         "zh": "你可以随时在个人资料中断开这台电脑。"
       },
       "alt": {
-        "en": "PAB code next to the tcgkb.app page with the same code",
-        "es": "Código de PAB y página de tcgkb.app con el mismo código",
-        "pt": "Código do PAB ao lado da página do tcgkb.app com o mesmo código",
-        "fr": "Code PAB à côté de la page tcgkb.app avec le même code",
-        "de": "PAB-Code neben der tcgkb.app-Seite mit demselben Code",
-        "it": "Codice di PAB accanto alla pagina di tcgkb.app con lo stesso codice",
-        "ja": "PAB のコードと同じコードが表示された tcgkb.app のページ",
-        "ko": "같은 코드가 표시된 tcgkb.app 페이지 옆의 PAB 코드",
-        "zh": "PAB 代码与显示相同代码的 tcgkb.app 页面"
+        "en": "TCGKB Client code next to the tcgkb.app page with the same code",
+        "es": "Código de TCGKB Client y página de tcgkb.app con el mismo código",
+        "pt": "Código do TCGKB Client ao lado da página do tcgkb.app com o mesmo código",
+        "fr": "Code TCGKB Client à côté de la page tcgkb.app avec le même code",
+        "de": "TCGKB Client-Code neben der tcgkb.app-Seite mit demselben Code",
+        "it": "Codice di TCGKB Client accanto alla pagina di tcgkb.app con lo stesso codice",
+        "ja": "TCGKB Client のコードと同じコードが表示された tcgkb.app のページ",
+        "ko": "같은 코드가 표시된 tcgkb.app 페이지 옆의 TCGKB Client 코드",
+        "zh": "TCGKB Client 代码与显示相同代码的 tcgkb.app 页面"
       },
       "appText": []
     },
@@ -661,359 +626,6 @@
         }
       },
       "appText": []
-    },
-    "pokematch-token": {
-      "phase": {
-        "en": "On the web",
-        "es": "En la web",
-        "pt": "Na web",
-        "fr": "Sur le web",
-        "de": "Im Web",
-        "it": "Sul web",
-        "ja": "Web で",
-        "ko": "웹에서",
-        "zh": "在网站上"
-      },
-      "short": {
-        "en": "Make an API token",
-        "es": "Crea un token de API",
-        "pt": "Crie um token de API",
-        "fr": "Créez un jeton d'API",
-        "de": "API-Token erstellen",
-        "it": "Crea un token API",
-        "ja": "API トークンを作成",
-        "ko": "API 토큰 만들기",
-        "zh": "创建 API 令牌"
-      },
-      "title": {
-        "en": "Make a Pokematch API token",
-        "es": "Crea un token de API en Pokematch",
-        "pt": "Crie um token de API no Pokematch",
-        "fr": "Créez un jeton d'API Pokematch",
-        "de": "Erstelle ein Pokematch-API-Token",
-        "it": "Crea un token API su Pokematch",
-        "ja": "Pokematch で API トークンを作成",
-        "ko": "Pokematch API 토큰 만들기",
-        "zh": "在 Pokematch 创建 API 令牌"
-      },
-      "body": {
-        "en": "Sign in to Pokematch and open Profile Settings › Account › API Tokens. Create a token, for example named “PTCGL uploader”, and copy it.",
-        "es": "Entra a Pokematch y abre Profile Settings › Account › API Tokens. Crea un token, por ejemplo llamado “PTCGL uploader”, y cópialo.",
-        "pt": "Entre no Pokematch e abra Profile Settings › Account › API Tokens. Crie um token, por exemplo chamado “PTCGL uploader”, e copie-o.",
-        "fr": "Connectez-vous à Pokematch et ouvrez Profile Settings › Account › API Tokens. Créez un jeton, par exemple nommé “PTCGL uploader”, et copiez-le.",
-        "de": "Melde dich bei Pokematch an und öffne Profile Settings › Account › API Tokens. Erstelle ein Token, zum Beispiel „PTCGL uploader“, und kopiere es.",
-        "it": "Accedi a Pokematch e apri Profile Settings › Account › API Tokens. Crea un token, per esempio chiamato “PTCGL uploader”, e copialo.",
-        "ja": "Pokematch にログインして Profile Settings › Account › API Tokens を開きます。“PTCGL uploader” などの名前でトークンを作成してコピーします。",
-        "ko": "Pokematch에 로그인해 Profile Settings › Account › API Tokens를 엽니다. “PTCGL uploader” 같은 이름으로 토큰을 만들고 복사하세요.",
-        "zh": "登录 Pokematch，打开 Profile Settings › Account › API Tokens。创建一个令牌（例如命名为“PTCGL uploader”）并复制。"
-      },
-      "tip": {
-        "en": "Changing your Pokematch password revokes every token: then make a new one and set it again in PAB.",
-        "es": "Si cambias tu contraseña de Pokematch, todos los tokens dejan de funcionar: crea uno nuevo y vuelve a ponerlo en PAB.",
-        "pt": "Se você mudar a senha do Pokematch, todos os tokens deixam de funcionar: crie um novo e coloque-o de novo no PAB.",
-        "fr": "Changer votre mot de passe Pokematch révoque tous les jetons : créez-en alors un nouveau et remettez-le dans PAB.",
-        "de": "Wenn du dein Pokematch-Passwort änderst, werden alle Tokens ungültig: Erstelle dann ein neues und trage es in PAB erneut ein.",
-        "it": "Se cambi la password di Pokematch, tutti i token vengono revocati: creane uno nuovo e reinseriscilo in PAB.",
-        "ja": "Pokematch のパスワードを変更するとすべてのトークンが無効になります。その場合は新しいトークンを作成して PAB に設定し直してください。",
-        "ko": "Pokematch 비밀번호를 바꾸면 모든 토큰이 취소됩니다. 그때는 새 토큰을 만들어 PAB에 다시 넣으세요.",
-        "zh": "更改 Pokematch 密码会让所有令牌失效：届时请创建新令牌并在 PAB 中重新设置。"
-      },
-      "alt": {
-        "en": "Pokematch API Tokens page with a new token",
-        "es": "Página API Tokens de Pokematch con un token nuevo",
-        "pt": "Página API Tokens do Pokematch com um token novo",
-        "fr": "Page API Tokens de Pokematch avec un nouveau jeton",
-        "de": "Pokematch-Seite API Tokens mit einem neuen Token",
-        "it": "Pagina API Tokens di Pokematch con un nuovo token",
-        "ja": "新しいトークンが表示された Pokematch の API Tokens ページ",
-        "ko": "새 토큰이 표시된 Pokematch API Tokens 페이지",
-        "zh": "显示新令牌的 Pokematch API Tokens 页面"
-      },
-      "cta": {
-        "href": "https://pokematch-vslogger.onrender.com/",
-        "label": {
-          "en": "Open Pokematch",
-          "es": "Abrir Pokematch",
-          "pt": "Abrir o Pokematch",
-          "fr": "Ouvrir Pokematch",
-          "de": "Pokematch öffnen",
-          "it": "Apri Pokematch",
-          "ja": "Pokematch を開く",
-          "ko": "Pokematch 열기",
-          "zh": "打开 Pokematch"
-        }
-      },
-      "appText": [
-        "Profile Settings > Account > API Tokens"
-      ]
-    },
-    "pokematch-set-token": {
-      "phase": {
-        "en": "Connect",
-        "es": "Conectar",
-        "pt": "Conectar",
-        "fr": "Connexion",
-        "de": "Verbinden",
-        "it": "Collega",
-        "ja": "接続",
-        "ko": "연결",
-        "zh": "连接"
-      },
-      "short": {
-        "en": "Paste the token",
-        "es": "Pega el token",
-        "pt": "Cole o token",
-        "fr": "Collez le jeton",
-        "de": "Token einfügen",
-        "it": "Incolla il token",
-        "ja": "トークンを貼り付け",
-        "ko": "토큰 붙여넣기",
-        "zh": "粘贴令牌"
-      },
-      "title": {
-        "en": "Paste the token into PAB",
-        "es": "Pega el token en PAB",
-        "pt": "Cole o token no PAB",
-        "fr": "Collez le jeton dans PAB",
-        "de": "Füge das Token in PAB ein",
-        "it": "Incolla il token in PAB",
-        "ja": "トークンを PAB に貼り付け",
-        "ko": "PAB에 토큰 붙여넣기",
-        "zh": "将令牌粘贴到 PAB"
-      },
-      "body": {
-        "en": "Right-click the PAB icon, open “Pokematch” and choose “Set API token...”. Paste the token and click “OK”.",
-        "es": "Haz clic derecho en el ícono de PAB, entra a “Pokematch” y elige “Set API token...”. Pega el token y toca “OK”.",
-        "pt": "Clique com o botão direito no ícone do PAB, entre em “Pokematch” e escolha “Set API token...”. Cole o token e clique em “OK”.",
-        "fr": "Faites un clic droit sur l'icône de PAB, ouvrez “Pokematch” et choisissez “Set API token...”. Collez le jeton et cliquez sur “OK”.",
-        "de": "Klicke mit der rechten Maustaste auf das PAB-Symbol, öffne „Pokematch“ und wähle „Set API token...“. Füge das Token ein und klicke auf „OK“.",
-        "it": "Fai clic destro sull'icona di PAB, apri “Pokematch” e scegli “Set API token...”. Incolla il token e clicca “OK”.",
-        "ja": "PAB アイコンを右クリックし、“Pokematch” から “Set API token...” を選びます。トークンを貼り付けて “OK” をクリックします。",
-        "ko": "PAB 아이콘을 마우스 오른쪽 버튼으로 클릭하고 “Pokematch”에서 “Set API token...”을 선택하세요. 토큰을 붙여넣고 “OK”를 누릅니다.",
-        "zh": "右键单击 PAB 图标，打开“Pokematch”并选择“Set API token...”。粘贴令牌后点击“OK”。"
-      },
-      "tip": {
-        "en": "The token is kept encrypted on this PC for your Windows user and is sent only to Pokematch.",
-        "es": "El token queda cifrado en este PC para tu usuario de Windows y solo se envía a Pokematch.",
-        "pt": "O token fica criptografado neste PC para o seu usuário do Windows e só é enviado ao Pokematch.",
-        "fr": "Le jeton reste chiffré sur ce PC pour votre utilisateur Windows et n'est envoyé qu'à Pokematch.",
-        "de": "Das Token bleibt verschlüsselt auf diesem PC für deinen Windows-Benutzer und wird nur an Pokematch gesendet.",
-        "it": "Il token resta cifrato su questo PC per il tuo utente Windows e viene inviato solo a Pokematch.",
-        "ja": "トークンはこの PC 上で Windows ユーザーごとに暗号化して保存され、Pokematch にだけ送信されます。",
-        "ko": "토큰은 이 PC에 Windows 사용자별로 암호화되어 저장되며 Pokematch에만 전송됩니다.",
-        "zh": "令牌会针对你的 Windows 用户加密保存在这台电脑上，只会发送给 Pokematch。"
-      },
-      "alt": {
-        "en": "PAB's Pokematch menu with Set API token highlighted",
-        "es": "Menú Pokematch de PAB con Set API token resaltado",
-        "pt": "Menu Pokematch do PAB com Set API token destacado",
-        "fr": "Menu Pokematch de PAB avec Set API token en surbrillance",
-        "de": "PABs Pokematch-Menü mit hervorgehobenem Set API token",
-        "it": "Menu Pokematch di PAB con Set API token evidenziato",
-        "ja": "Set API token が強調された PAB の Pokematch メニュー",
-        "ko": "Set API token이 강조된 PAB의 Pokematch 메뉴",
-        "zh": "PAB 的 Pokematch 菜单，Set API token 已突出显示"
-      },
-      "appText": [
-        "Pokematch",
-        "Set API token..."
-      ]
-    },
-    "pokematch-auto-upload": {
-      "short": {
-        "en": "Automatic upload",
-        "es": "Subida automática",
-        "pt": "Envio automático",
-        "fr": "Envoi automatique",
-        "de": "Automatischer Upload",
-        "it": "Caricamento automatico",
-        "ja": "自動アップロード",
-        "ko": "자동 업로드",
-        "zh": "自动上传"
-      },
-      "title": {
-        "en": "Turn on automatic upload",
-        "es": "Activa la subida automática",
-        "pt": "Ative o envio automático",
-        "fr": "Activez l'envoi automatique",
-        "de": "Aktiviere den automatischen Upload",
-        "it": "Attiva il caricamento automatico",
-        "ja": "自動アップロードをオンにする",
-        "ko": "자동 업로드 켜기",
-        "zh": "开启自动上传"
-      },
-      "body": {
-        "en": "PAB asks “Upload your new battle logs to Pokematch automatically?”. Click “Yes”. From now on every finished match is added to your Pokematch logs: your deck, the result and the date.",
-        "es": "PAB pregunta “Upload your new battle logs to Pokematch automatically?”. Toca “Yes”. Desde ahora cada partida terminada se agrega a tus registros de Pokematch: tu deck, el resultado y la fecha.",
-        "pt": "O PAB pergunta “Upload your new battle logs to Pokematch automatically?”. Clique em “Yes”. A partir de agora cada partida terminada é adicionada aos seus registros no Pokematch: seu deck, o resultado e a data.",
-        "fr": "PAB demande “Upload your new battle logs to Pokematch automatically?”. Cliquez sur “Yes”. Désormais, chaque partie terminée s'ajoute à vos logs Pokematch : votre deck, le résultat et la date.",
-        "de": "PAB fragt „Upload your new battle logs to Pokematch automatically?“. Klicke auf „Yes“. Ab jetzt landet jedes beendete Match in deinen Pokematch-Logs: dein Deck, das Ergebnis und das Datum.",
-        "it": "PAB chiede “Upload your new battle logs to Pokematch automatically?”. Clicca “Yes”. Da ora ogni partita finita viene aggiunta ai tuoi log di Pokematch: il tuo mazzo, il risultato e la data.",
-        "ja": "PAB が “Upload your new battle logs to Pokematch automatically?” と尋ねるので “Yes” をクリックします。以降、終わった試合はデッキ・結果・日付とともに Pokematch のログに追加されます。",
-        "ko": "PAB가 “Upload your new battle logs to Pokematch automatically?”라고 물으면 “Yes”를 누르세요. 이제부터 끝난 경기가 덱, 결과, 날짜와 함께 Pokematch 기록에 추가됩니다.",
-        "zh": "PAB 会询问“Upload your new battle logs to Pokematch automatically?”，点击“Yes”。此后每场结束的对战都会连同你的卡组、结果和日期加入 Pokematch 记录。"
-      },
-      "tip": {
-        "en": "Your opponent's deck shows as “Unknown”: fill it in on Pokematch if you like. Your opponent's name and the log text stay on your PC.",
-        "es": "El deck de tu rival aparece como “Unknown”: complétalo en Pokematch si quieres. El nombre de tu rival y el texto del log se quedan en tu PC.",
-        "pt": "O deck do seu oponente aparece como “Unknown”: preencha no Pokematch se quiser. O nome do oponente e o texto do log ficam no seu PC.",
-        "fr": "Le deck adverse s'affiche comme “Unknown” : complétez-le sur Pokematch si vous voulez. Le nom de l'adversaire et le texte du log restent sur votre PC.",
-        "de": "Das Deck deines Gegners erscheint als „Unknown“: Trage es bei Bedarf in Pokematch nach. Der Name des Gegners und der Logtext bleiben auf deinem PC.",
-        "it": "Il mazzo dell'avversario appare come “Unknown”: completalo su Pokematch se vuoi. Il nome dell'avversario e il testo del log restano sul tuo PC.",
-        "ja": "相手のデッキは “Unknown” と表示されます。必要なら Pokematch で入力してください。相手の名前とログの本文は PC に残ります。",
-        "ko": "상대 덱은 “Unknown”으로 표시됩니다. 원하면 Pokematch에서 채우세요. 상대 이름과 로그 내용은 PC에 남습니다.",
-        "zh": "对手的卡组显示为“Unknown”，可在 Pokematch 中自行补充。对手名称和对战记录文本只会留在你的电脑上。"
-      },
-      "alt": {
-        "en": "PAB's question to upload to Pokematch automatically, with the Yes button",
-        "es": "Pregunta de PAB para subir automáticamente a Pokematch con el botón Yes",
-        "pt": "Pergunta do PAB para enviar automaticamente ao Pokematch, com o botão Yes",
-        "fr": "Question de PAB pour l'envoi automatique vers Pokematch, avec le bouton Yes",
-        "de": "PABs Frage zum automatischen Upload zu Pokematch mit der Schaltfläche Yes",
-        "it": "Domanda di PAB per caricare automaticamente su Pokematch, con il pulsante Yes",
-        "ja": "Pokematch への自動アップロードを確認する PAB のダイアログと Yes ボタン",
-        "ko": "Pokematch 자동 업로드를 묻는 PAB 대화 상자와 Yes 버튼",
-        "zh": "PAB 询问是否自动上传到 Pokematch 的对话框及 Yes 按钮"
-      },
-      "appText": [
-        "Upload your new battle logs to Pokematch automatically?"
-      ]
-    },
-    "pokematch-past": {
-      "short": {
-        "en": "Older matches",
-        "es": "Partidas anteriores",
-        "pt": "Partidas anteriores",
-        "fr": "Parties précédentes",
-        "de": "Ältere Matches",
-        "it": "Partite precedenti",
-        "ja": "過去の試合",
-        "ko": "이전 경기",
-        "zh": "以前的对战"
-      },
-      "title": {
-        "en": "Send your older matches (optional)",
-        "es": "Envía tus partidas anteriores (opcional)",
-        "pt": "Envie suas partidas anteriores (opcional)",
-        "fr": "Envoyez vos parties précédentes (facultatif)",
-        "de": "Sende deine älteren Matches (optional)",
-        "it": "Invia le partite precedenti (facoltativo)",
-        "ja": "過去の試合を送信する（任意）",
-        "ko": "이전 경기 보내기(선택)",
-        "zh": "上传以前的对战（可选）"
-      },
-      "body": {
-        "en": "In the same menu, “Upload past battle logs...” sends the matches already in your logs folder. Matches Pokematch already has are not sent again.",
-        "es": "En el mismo menú, “Upload past battle logs...” envía las partidas que ya están en tu carpeta de logs. Las que Pokematch ya tiene no se envían de nuevo.",
-        "pt": "No mesmo menu, “Upload past battle logs...” envia as partidas que já estão na sua pasta de logs. As que o Pokematch já tem não são enviadas de novo.",
-        "fr": "Dans le même menu, “Upload past battle logs...” envoie les parties déjà présentes dans votre dossier de logs. Celles que Pokematch possède déjà ne sont pas renvoyées.",
-        "de": "Im selben Menü sendet „Upload past battle logs...“ die Matches, die schon in deinem Log-Ordner liegen. Matches, die Pokematch schon hat, werden nicht erneut gesendet.",
-        "it": "Nello stesso menu, “Upload past battle logs...” invia le partite già presenti nella tua cartella dei log. Quelle che Pokematch ha già non vengono reinviate.",
-        "ja": "同じメニューの “Upload past battle logs...” で、ログフォルダーにある試合を送信できます。Pokematch にすでにある試合は再送されません。",
-        "ko": "같은 메뉴의 “Upload past battle logs...”는 로그 폴더에 이미 있는 경기를 보냅니다. Pokematch에 이미 있는 경기는 다시 보내지 않습니다.",
-        "zh": "在同一菜单中，“Upload past battle logs...”会上传日志文件夹中已有的对战。Pokematch 已有的对战不会重复上传。"
-      },
-      "alt": {
-        "en": "PAB's Pokematch menu with Upload past battle logs highlighted",
-        "es": "Menú Pokematch de PAB con Upload past battle logs resaltado",
-        "pt": "Menu Pokematch do PAB com Upload past battle logs destacado",
-        "fr": "Menu Pokematch de PAB avec Upload past battle logs en surbrillance",
-        "de": "PABs Pokematch-Menü mit hervorgehobenem Upload past battle logs",
-        "it": "Menu Pokematch di PAB con Upload past battle logs evidenziato",
-        "ja": "Upload past battle logs が強調された PAB の Pokematch メニュー",
-        "ko": "Upload past battle logs가 강조된 PAB의 Pokematch 메뉴",
-        "zh": "PAB 的 Pokematch 菜单，Upload past battle logs 已突出显示"
-      },
-      "appText": [
-        "Upload past battle logs..."
-      ]
-    },
-    "pokematch-done": {
-      "phase": {
-        "en": "Done",
-        "es": "Listo",
-        "pt": "Pronto",
-        "fr": "Terminé",
-        "de": "Fertig",
-        "it": "Fatto",
-        "ja": "完了",
-        "ko": "완료",
-        "zh": "完成"
-      },
-      "short": {
-        "en": "Check Pokematch",
-        "es": "Revisa Pokematch",
-        "pt": "Confira o Pokematch",
-        "fr": "Vérifiez Pokematch",
-        "de": "Pokematch prüfen",
-        "it": "Controlla Pokematch",
-        "ja": "Pokematch を確認",
-        "ko": "Pokematch 확인",
-        "zh": "查看 Pokematch"
-      },
-      "title": {
-        "en": "Done! Check your Pokematch logs",
-        "es": "¡Listo! Revisa tus registros en Pokematch",
-        "pt": "Pronto! Confira seus registros no Pokematch",
-        "fr": "Terminé ! Vérifiez vos logs Pokematch",
-        "de": "Fertig! Sieh dir deine Pokematch-Logs an",
-        "it": "Fatto! Controlla i tuoi log su Pokematch",
-        "ja": "完了！Pokematch のログを確認",
-        "ko": "완료! Pokematch 기록을 확인하세요",
-        "zh": "完成！查看你的 Pokematch 记录"
-      },
-      "body": {
-        "en": "Play a match and open your TCG logs on Pokematch: the match shows up with the tag “ptcgl-auto-battle-log”.",
-        "es": "Juega una partida y abre tus registros de TCG en Pokematch: la partida aparece con la etiqueta “ptcgl-auto-battle-log”.",
-        "pt": "Jogue uma partida e abra seus registros de TCG no Pokematch: a partida aparece com a tag “ptcgl-auto-battle-log”.",
-        "fr": "Jouez une partie et ouvrez vos logs TCG sur Pokematch : la partie apparaît avec l'étiquette “ptcgl-auto-battle-log”.",
-        "de": "Spiele ein Match und öffne deine TCG-Logs auf Pokematch: Das Match erscheint mit dem Tag „ptcgl-auto-battle-log“.",
-        "it": "Gioca una partita e apri i tuoi log TCG su Pokematch: la partita appare con il tag “ptcgl-auto-battle-log”.",
-        "ja": "試合をプレイして Pokematch の TCG ログを開くと、“ptcgl-auto-battle-log” タグ付きで試合が表示されます。",
-        "ko": "경기를 한 판 하고 Pokematch의 TCG 기록을 열면 “ptcgl-auto-battle-log” 태그가 붙은 경기가 보입니다.",
-        "zh": "打一场对战，然后在 Pokematch 打开你的 TCG 记录：该对战会带有“ptcgl-auto-battle-log”标签。"
-      },
-      "tip": {
-        "en": "To stop uploading, untick “Upload new battle logs automatically” or choose “Remove API token” in the Pokematch menu.",
-        "es": "Para dejar de subir, desmarca “Upload new battle logs automatically” o elige “Remove API token” en el menú Pokematch.",
-        "pt": "Para parar de enviar, desmarque “Upload new battle logs automatically” ou escolha “Remove API token” no menu Pokematch.",
-        "fr": "Pour arrêter l'envoi, décochez “Upload new battle logs automatically” ou choisissez “Remove API token” dans le menu Pokematch.",
-        "de": "Um den Upload zu beenden, entferne das Häkchen bei „Upload new battle logs automatically“ oder wähle „Remove API token“ im Pokematch-Menü.",
-        "it": "Per smettere di caricare, togli la spunta a “Upload new battle logs automatically” o scegli “Remove API token” nel menu Pokematch.",
-        "ja": "アップロードをやめるには、Pokematch メニューで “Upload new battle logs automatically” のチェックを外すか “Remove API token” を選びます。",
-        "ko": "업로드를 멈추려면 Pokematch 메뉴에서 “Upload new battle logs automatically” 체크를 해제하거나 “Remove API token”을 선택하세요.",
-        "zh": "如需停止上传，请在 Pokematch 菜单中取消勾选“Upload new battle logs automatically”，或选择“Remove API token”。"
-      },
-      "alt": {
-        "en": "Pokematch TCG logs with a match uploaded by PAB",
-        "es": "Registros de TCG en Pokematch con una partida subida por PAB",
-        "pt": "Registros de TCG no Pokematch com uma partida enviada pelo PAB",
-        "fr": "Logs TCG Pokematch avec une partie envoyée par PAB",
-        "de": "Pokematch-TCG-Logs mit einem von PAB hochgeladenen Match",
-        "it": "Log TCG di Pokematch con una partita caricata da PAB",
-        "ja": "PAB がアップロードした試合が表示された Pokematch の TCG ログ",
-        "ko": "PAB가 업로드한 경기가 있는 Pokematch TCG 기록",
-        "zh": "包含 PAB 上传对战的 Pokematch TCG 记录"
-      },
-      "cta": {
-        "href": "https://pokematch-vslogger.onrender.com/",
-        "label": {
-          "en": "Open Pokematch",
-          "es": "Abrir Pokematch",
-          "pt": "Abrir o Pokematch",
-          "fr": "Ouvrir Pokematch",
-          "de": "Pokematch öffnen",
-          "it": "Apri Pokematch",
-          "ja": "Pokematch を開く",
-          "ko": "Pokematch 열기",
-          "zh": "打开 Pokematch"
-        }
-      },
-      "appText": [
-        "ptcgl-auto-battle-log",
-        "Upload new battle logs automatically",
-        "Remove API token"
-      ]
     }
   }
 }

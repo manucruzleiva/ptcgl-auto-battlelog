@@ -4,8 +4,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use pab_core::hashing::{sha256, to_hex};
-use pab_core::pokematch;
 use pab_core::seal_summary::SealSummary;
 use pab_core::settings::Settings;
 use pab_core::uploads::*;
@@ -35,26 +33,33 @@ fn derived_fields_match_the_csharp_tray() {
                 assert_eq!(if is_build_and_battle(s) { "bnb" } else { "-" }, c[3], "{row}");
             }
         }
-        let p = pokematch_read(&log).expect(row);
-        assert_eq!(p.key, c[4], "{row}");
-        assert_eq!(p.sha256, c[5], "{row}");
-        let stem = c[0].strip_suffix(".txt").unwrap();
-        let json = pab_core::net_json::to_string(&p.matched);
-        assert_eq!(json, text(&format!("{stem}.pokematch.json")), "{row}");
-        assert_eq!(to_hex(&sha256(json.as_bytes())), c[5]);
     }
 }
 
 #[test]
 fn string_escapes_match_the_csharp_writer() {
-    let tricky = pokematch::Match {
-        active_deck: Some(pokematch::Deck { name: Some("Kétchum ★ \"quoted\" back\\slash / slash <tag> & 😀".into()) }),
-        opponent_deck: Some("ctl\u{1}\u{1f}\t\n\r\u{8}\u{c}\u{7f}\u{85}\u{2028}\u{2029}end".into()),
-        format: Some("Bo1".into()),
-        games: Some(vec![]),
-        date: Some("2026-10-20".into()),
-        notes: None,
-        tags: Some(vec![]),
+    // The shape of the old Pokematch match, kept as a fixed sample of the C# writer's escapes.
+    #[derive(serde::Serialize)]
+    struct Deck {
+        name: &'static str,
+    }
+    #[derive(serde::Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Sample {
+        active_deck: Deck,
+        opponent_deck: &'static str,
+        format: &'static str,
+        games: Vec<u8>,
+        date: &'static str,
+        tags: Vec<u8>,
+    }
+    let tricky = Sample {
+        active_deck: Deck { name: "Kétchum ★ \"quoted\" back\\slash / slash <tag> & 😀" },
+        opponent_deck: "ctl\u{1}\u{1f}\t\n\r\u{8}\u{c}\u{7f}\u{85}\u{2028}\u{2029}end",
+        format: "Bo1",
+        games: vec![],
+        date: "2026-10-20",
+        tags: vec![],
     };
     assert_eq!(pab_core::net_json::to_string(&tricky), text("escape.json"));
 }
@@ -69,16 +74,13 @@ fn state_files_round_trip_byte_for_byte() {
     assert_eq!(state.decks, ["a".repeat(64)]);
     assert_eq!(pab_core::net_json::to_string(&state), text(TCGKB_STATE_FILE_NAME));
 
-    let pm = PokematchUploadState::load(&golden(POKEMATCH_STATE_FILE_NAME));
-    assert_eq!(pm.uploads.len(), 2);
-    assert_eq!(pm.uploads[1].error.as_deref(), Some("Pokematch refused"));
-    let out = tmp.path().join("pm.json");
-    pm.save(&out).unwrap();
-    assert_eq!(fs::read_to_string(&out).unwrap(), text(POKEMATCH_STATE_FILE_NAME));
 
     let settings = Settings::load(&golden("settings.json"), &|m| panic!("{m}"));
     assert_eq!(settings.game_dir.as_deref(), Some("C:\\Games\\PTCGL"));
     let out = tmp.path().join("settings.json");
     settings.save(&out).unwrap();
-    assert_eq!(fs::read_to_string(&out).unwrap(), text("settings.json"));
+    // settings.json is a 1.6.x file: the old Pokematch settings are read and dropped on save.
+    let expected = text("settings.json").replace("  \"pokematchAutoUpload\": false,\r\n  \"pokematchSinceUtc\": null,\r\n", "");
+    assert_ne!(expected, text("settings.json"));
+    assert_eq!(fs::read_to_string(&out).unwrap(), expected);
 }

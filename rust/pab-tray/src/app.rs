@@ -334,7 +334,6 @@ impl Tray {
         let vs = opponent.map(|o| format!(" vs {o}")).unwrap_or_default();
         *self.last_saved.borrow_mut() = Some((path.clone(), format!("{result}{vs}, {}", chrono::Local::now().format("%H:%M"))));
         self.uploads.upload_tcgkb(false);
-        self.uploads.saved();
         if !self.session.read(|s| s.notify_on_save) {
             return;
         }

@@ -25,8 +25,6 @@ pub struct Settings {
     /// Upload each match to tcgkb once signed in: None = never chosen (on).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tcgkb_auto_upload: Option<bool>,
-    pub pokematch_auto_upload: bool,
-    pub pokematch_since_utc: Option<String>,
     /// "stable" (default) or "beta"; anything else reads as stable.
     pub update_channel: Option<String>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -44,8 +42,6 @@ impl Default for Settings {
             skipped_version: None,
             disclaimer_accepted: 0,
             tcgkb_auto_upload: None,
-            pokematch_auto_upload: false,
-            pokematch_since_utc: None,
             update_channel: Some(STABLE_CHANNEL.into()),
             tcgkb_sign_in_offered: false,
         }

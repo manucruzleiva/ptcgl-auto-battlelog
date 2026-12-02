@@ -1,4 +1,4 @@
-//! HTTPS for the updater and the tcgkb and Pokematch clients: Windows' own TLS (SChannel) and
+//! HTTPS for the updater and the tcgkb client: Windows' own TLS (SChannel) and
 //! certificate store, and the system proxy, like the C# tray's HttpClient. https only, redirects
 //! included (the SHA-256 check would catch a swapped file anyway; this refuses to even read one).
 use std::io::{self, Read};
@@ -40,7 +40,7 @@ pub fn open_url(url: &str, download: bool) -> io::Result<Box<dyn Read>> {
     Ok(Box::new(response.into_body().into_reader()))
 }
 
-/// One API request for tcgkb or Pokematch: status and body text (at most 1 MB). Err only when no
+/// One API request for tcgkb: status and body text (at most 1 MB). Err only when no
 /// answer came back. Redirects are not followed: the bearer token goes to its own host and nowhere else.
 pub fn send(method: &str, url: &str, headers: &[(&str, &str)], body: Option<&str>, timeout: Duration) -> Result<(u16, String), String> {
     let mut b = ureq::http::Request::builder().method(method).uri(url);
