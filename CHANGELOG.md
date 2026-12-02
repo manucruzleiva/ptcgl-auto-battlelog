@@ -9,6 +9,8 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-02
+
 ### Added
 
 - Pokémon sprites for both decks in the Matches list and the match view, like on tcgkb.app.
