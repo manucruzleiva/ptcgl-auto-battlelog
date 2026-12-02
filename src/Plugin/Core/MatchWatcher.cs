@@ -74,11 +74,6 @@ namespace PtcglAutoBattleLog.Core
         /// <summary>Why the last write failed; null again after a successful one.</summary>
         public string LastError { get; private set; }
 
-        /// <summary>A match is being played (loaded and not over yet).</summary>
-        public bool InMatch => _current != null && !_current.ResultKnown;
-        /// <summary>The current match's details so far; null between matches.</summary>
-        public MatchRecord Current => _current?.Record;
-
         private sealed class Session
         {
             public MatchRecord Record = new MatchRecord();

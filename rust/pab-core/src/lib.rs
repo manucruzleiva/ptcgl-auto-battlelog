@@ -5,6 +5,7 @@
 pub mod bepinex_config;
 pub mod command_line;
 pub mod daemon_monitor;
+pub mod deck_sprite;
 pub mod disclaimer;
 #[cfg(windows)]
 pub mod dpapi;

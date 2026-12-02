@@ -206,12 +206,12 @@ pub struct SeenCards {
     pub opponent: Vec<SeenCard>,
 }
 
-/// A card a side showed; `played` = times played, attached or evolved into (0: only seen).
+/// A card a side showed; `copies` = how many copies of it they have at least (None from a tcgkb older than it).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 #[serde(default)]
 pub struct SeenCard {
     pub name: String,
-    pub played: i64,
+    pub copies: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]

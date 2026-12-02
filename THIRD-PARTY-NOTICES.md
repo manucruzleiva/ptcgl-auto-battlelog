@@ -87,8 +87,13 @@ SOFTWARE.
   `Microsoft.NETFramework.ReferenceAssemblies` (MIT, Microsoft), and the `UnityEngine.Modules`
   reference assemblies (compile-time references only; no Unity code is shipped).
 
+- The Discord and GitHub logos on the client window's Help page come from
+  [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0-1.0). Deck sprites are
+  downloaded from Limitless at run time, as tcgkb.app shows them; none are in the download.
+
 ## Trademarks
 
 Pokémon and Pokémon TCG Live are trademarks of their respective owners. This project is not
 affiliated with, endorsed, sponsored or approved by Nintendo, The Pokémon Company, The Pokémon
-Company International, Creatures Inc. or GAME FREAK inc.
+Company International, Creatures Inc. or GAME FREAK inc. Discord and GitHub are trademarks of
+their respective owners; their logos only link to this project's community and donation pages.
