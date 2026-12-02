@@ -14,6 +14,12 @@ The section of a version becomes the top of its GitHub release notes, so add one
 - Rival page in the client window: the cards your rival has shown in the current match (or the
   last one), live while you play, also when the in-game panel is off or hidden.
 
+### Changed
+
+- The status window's Help page is laid out like the rest: Discord and GitHub Sponsors first,
+  then "Something wrong?" (report a bug, copy diagnostic info, repair) with what each does, then
+  files and folders, and the project links; Uninstall is a small link at the bottom.
+
 ## [2.3.0] - 2026-12-02
 
 ### Added

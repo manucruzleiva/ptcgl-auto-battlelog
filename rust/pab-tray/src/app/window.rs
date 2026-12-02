@@ -44,6 +44,8 @@ const BAD: Color32 = Color32::from_rgb(0xF4, 0x70, 0x67);
 const WIN: Color32 = Color32::from_rgb(0x7F, 0xB4, 0xFF);
 const LOSS: Color32 = Color32::from_rgb(0xF2, 0xA0, 0x66);
 const LINE: Color32 = Color32::from_rgb(0x2A, 0x32, 0x40);
+/// The donation heart on tcgkb.app.
+const SPONSOR: Color32 = Color32::from_rgb(0xF4, 0x72, 0xB6);
 
 /// A battle log in the logs folder, from its file name, or a match uploaded from another PC.
 #[derive(Clone)]
@@ -480,7 +482,7 @@ impl View {
                     Page::Rival => rival(ui, &snap.rival_file),
                     Page::Settings => self.items_page(ui, &snap, "Settings", &snap.settings),
                     Page::Updates => self.items_page(ui, &snap, "Updates", &snap.updates),
-                    Page::Help => self.items_page(ui, &snap, "Help", &snap.help),
+                    Page::Help => self.help_page(ui, &snap),
                 });
             });
     }
@@ -768,6 +770,96 @@ impl View {
         // The connection itself last: the ladder is what players come here for.
         if let Item::Sub { text, items } = &snap.tcgkb {
             self.sub_card(ui, snap, text, items);
+        }
+    }
+
+    // ---- Help ---------------------------------------------------------------------------
+
+    /// The Help menu's items as a score sheet: community first, then fixes, then the rest.
+    fn help_page(&self, ui: &mut egui::Ui, snap: &Snapshot) {
+        // The menu item of an action: (id, text, enabled).
+        fn walk(items: &[Item], snap: &Snapshot, a: Action) -> Option<(u32, String, bool)> {
+            items.iter().find_map(|i| match i {
+                Item::Action { id, text, enabled, .. } if *id > 0 && snap.actions.get(*id as usize - 1) == Some(&a) => Some((*id, text.clone(), *enabled)),
+                Item::Sub { items, .. } => walk(items, snap, a),
+                _ => None,
+            })
+        }
+        let find = |a: Action| walk(&snap.help, snap, a);
+        heading(ui, "Help");
+
+        section(ui, "Community");
+        ui.horizontal_wrapped(|ui| {
+            if let Some((id, _, _)) = find(Action::Discord) {
+                if ui.add(button("💬  Join the Discord", true).min_size(egui::vec2(0.0, 34.0))).clicked() {
+                    self.click(snap, id);
+                }
+            }
+            if let Some((id, _, _)) = find(Action::Donate) {
+                let b = egui::Button::new(RichText::new("♥  Donate on GitHub Sponsors").color(SPONSOR).strong()).stroke(Stroke::new(1.0, SPONSOR)).min_size(egui::vec2(0.0, 34.0));
+                if ui.add(b).clicked() {
+                    self.click(snap, id);
+                }
+            }
+        });
+        ui.add(egui::Label::new(RichText::new("Questions, ideas and news are on the tcgkb Discord. tcgkb and this app are free: a donation helps keep them running.").size(12.0).color(SECONDARY)).wrap());
+        ui.add_space(18.0);
+
+        section(ui, "Something wrong?");
+        rule(ui, LINE);
+        for (a, title, what, label) in [
+            (Action::ReportBug, "Report a bug", "Copy the diagnostic info first, then paste it in your message on Discord.", "Open"),
+            (Action::CopyDiagnostics, "Copy diagnostic info", "Versions, folders and the last errors, ready to paste.", "Copy"),
+            (Action::Repair, "Repair the mod", "Puts back any missing BepInEx or plugin file. Close the game first.", "Repair"),
+        ] {
+            let Some((id, _, enabled)) = find(a) else { continue };
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.set_max_width(ui.available_width() - 110.0);
+                    ui.label(RichText::new(title).strong());
+                    ui.add(egui::Label::new(RichText::new(what).size(12.0).color(SECONDARY)).wrap());
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.add_enabled(enabled, button(label, false).min_size(egui::vec2(90.0, 28.0))).clicked() {
+                        self.click(snap, id);
+                    }
+                });
+            });
+            ui.add_space(6.0);
+            rule(ui, LINE);
+        }
+        ui.add_space(18.0);
+
+        section(ui, "Files and folders");
+        ui.horizontal_wrapped(|ui| {
+            for a in [Action::OpenAppLog, Action::OpenBepInExLog, Action::OpenGameFolder, Action::OpenDataFolder, Action::ChooseGameFolder] {
+                if let Some((id, text, enabled)) = find(a) {
+                    if ui.add_enabled(enabled, egui::Button::new(RichText::new(text).size(13.0))).clicked() {
+                        self.click(snap, id);
+                    }
+                }
+            }
+        });
+        ui.add_space(18.0);
+
+        section(ui, "About");
+        ui.horizontal_wrapped(|ui| {
+            for a in [Action::ProjectPage, Action::ViewDisclaimer, Action::Licenses] {
+                if let Some((id, text, _)) = find(a) {
+                    if ui.link(RichText::new(text).color(ACCENT)).clicked() {
+                        self.click(snap, id);
+                    }
+                    ui.label(RichText::new("·").color(SECONDARY));
+                }
+            }
+            ui.label(RichText::new(&snap.version).color(SECONDARY));
+        });
+        if let Some((id, text, _)) = find(Action::Uninstall) {
+            ui.add_space(24.0);
+            if ui.link(RichText::new(text).size(12.0).color(SECONDARY)).clicked() {
+                self.click(snap, id);
+            }
         }
     }
 
