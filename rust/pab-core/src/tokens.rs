@@ -1,4 +1,4 @@
-//! tcgkb-connection.dat and pokematch-token.dat (TcgkbTokenStore, PokematchTokenStore): JSON
+//! tcgkb-connection.dat (TcgkbTokenStore): JSON
 //! encrypted by `protect` (DPAPI CurrentUser in the tray, see `dpapi`). A file that does not decrypt
 //! or parse is deleted: the player is simply not connected any more.
 //!
@@ -14,11 +14,8 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use crate::file_ops;
 
 pub const TCGKB_FILE_NAME: &str = "tcgkb-connection.dat";
-pub const POKEMATCH_FILE_NAME: &str = "pokematch-token.dat";
-/// The DPAPI entropy of each file: it ties the file to this app as well as to the Windows user.
+/// The DPAPI entropy: it ties the file to this app as well as to the Windows user.
 pub const TCGKB_ENTROPY: &[u8] = b"PtcglAutoBattleLog/tcgkb-connection/v1";
-pub const POKEMATCH_ENTROPY: &[u8] = b"PtcglAutoBattleLog/pokematch-token/v1";
-pub const POKEMATCH_MAX_TOKEN_LENGTH: usize = 512;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -35,24 +32,8 @@ pub struct TcgkbTokens {
     pub connected_utc: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PokematchToken {
-    #[serde(default)]
-    pub token: Option<String>,
-    #[serde(with = "net_date", default = "epoch")]
-    pub set_utc: DateTime<Utc>,
-}
-
 fn epoch() -> DateTime<Utc> {
     DateTime::UNIX_EPOCH
-}
-
-/// PokematchApi.CleanToken: trimmed, without "Bearer ", 1..=512 printable ASCII characters.
-pub fn clean_pokematch_token(pasted: &str) -> Option<String> {
-    let t = pasted.trim();
-    let t = if t.len() >= 7 && t[..7].eq_ignore_ascii_case("Bearer ") { t[7..].trim() } else { t };
-    (!t.is_empty() && t.len() <= POKEMATCH_MAX_TOKEN_LENGTH && t.bytes().all(|c| c > b' ' && c < 0x7F)).then(|| t.to_string())
 }
 
 pub type Transform = dyn Fn(&[u8]) -> std::io::Result<Vec<u8>> + Send + Sync;
@@ -106,15 +87,6 @@ pub fn tcgkb_store(folder: &Path, protect: Box<Transform>, unprotect: Box<Transf
         protect,
         unprotect,
         valid: |t| t.refresh_token.as_deref().is_some_and(|r| !r.is_empty()),
-    }
-}
-
-pub fn pokematch_store(folder: &Path, protect: Box<Transform>, unprotect: Box<Transform>) -> TokenStore<PokematchToken> {
-    TokenStore {
-        path: folder.join(POKEMATCH_FILE_NAME),
-        protect,
-        unprotect,
-        valid: |t| t.token.as_deref().is_some_and(|tok| clean_pokematch_token(tok).as_deref() == Some(tok)),
     }
 }
 
@@ -181,21 +153,5 @@ mod tests {
         std::fs::write(store.file_path(), b"garbage").unwrap();
         assert!(store.load().is_none() && !store.file_path().exists(), "undecryptable file deleted");
 
-        let (p, u) = identity();
-        let pm = pokematch_store(tmp.path(), p, u);
-        let tok = PokematchToken { token: Some("abc".into()), set_utc: epoch() };
-        pm.save(&tok).unwrap();
-        assert_eq!(pm.load(), Some(tok));
-        assert!(pm.save(&PokematchToken { token: Some("a b".into()), set_utc: epoch() }).is_err());
-    }
-
-    #[test]
-    fn cleans_pokematch_tokens() {
-        assert_eq!(clean_pokematch_token("  Bearer abc  ").as_deref(), Some("abc"));
-        assert_eq!(clean_pokematch_token("bearer  abc").as_deref(), Some("abc"));
-        assert_eq!(clean_pokematch_token("").as_deref(), None);
-        assert_eq!(clean_pokematch_token("a b"), None);
-        assert_eq!(clean_pokematch_token("tökén"), None);
-        assert_eq!(clean_pokematch_token(&"x".repeat(513)), None);
     }
 }

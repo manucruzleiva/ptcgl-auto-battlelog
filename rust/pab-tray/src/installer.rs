@@ -4,7 +4,7 @@
 //! older download never replaces a newer install (it starts that one instead).
 use crate::win::instance::{self, SingleInstance};
 use crate::win::{dialogs, process, registry, shell};
-use crate::{game_setup, log, session::Session, setup, PRODUCT_NAME, VERSION};
+use crate::{game_setup, log, session::Session, setup, OLD_PRODUCT_NAME, PRODUCT_NAME, VERSION};
 use pab_core::command_line::FIRST_RUN;
 use pab_core::paths::{AppPaths, LOGS_FOLDER_NAME};
 use pab_core::self_update;
@@ -15,8 +15,22 @@ fn error(text: &str) {
     dialogs::error(std::ptr::null_mut(), text);
 }
 
+const SHORTCUT_TEXT: &str = "Saves every Pokémon TCG Live battle log automatically.";
+
 pub fn start_menu_shortcut() -> Option<PathBuf> {
     shell::folder(shell::Folder::Programs).map(|f| f.join(format!("{PRODUCT_NAME}.lnk")))
+}
+
+/// An install made before the rename has the old Start menu shortcut: replace it with the new one.
+pub fn rename_start_menu_shortcut(paths: &AppPaths) {
+    let Some(old) = shell::folder(shell::Folder::Programs).map(|f| f.join(format!("{OLD_PRODUCT_NAME}.lnk"))).filter(|p| p.is_file()) else { return };
+    let exe = &paths.installed_exe;
+    match start_menu_shortcut().ok_or_else(|| "no Start menu folder".to_string()).and_then(|lnk| shell::create_shortcut(&lnk, exe, Some(&paths.root), SHORTCUT_TEXT, Some(exe))) {
+        Ok(()) => {
+            let _ = std::fs::remove_file(old);
+        }
+        Err(e) => log::error("Could not rename the Start menu shortcut", e),
+    }
 }
 
 pub fn desktop_shortcut() -> Option<PathBuf> {
@@ -147,7 +161,7 @@ fn register(session: &Session, paths: &AppPaths, logs: &Path) {
         "Start menu shortcut",
         start_menu_shortcut()
             .ok_or_else(|| "no Start menu folder".to_string())
-            .and_then(|lnk| shell::create_shortcut(&lnk, exe, Some(&paths.root), "Saves every Pokémon TCG Live battle log automatically.", Some(exe))),
+            .and_then(|lnk| shell::create_shortcut(&lnk, exe, Some(&paths.root), SHORTCUT_TEXT, Some(exe))),
     );
     step(
         "desktop shortcut",

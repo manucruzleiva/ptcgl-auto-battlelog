@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="docs/icon.png" width="96" height="96" alt="PTCGL Auto Battle Log icon">
+  <img src="docs/icon.png" width="96" height="96" alt="TCGKB Client icon">
 </p>
 
-<h1 align="center">PTCGL Auto Battle Log</h1>
+<h1 align="center">TCGKB Client</h1>
+
+<p align="center"><i>Formerly PTCGL Auto Battle Log (PAB).</i></p>
 
 <p align="center">
   Saves the battle log of every Pokémon TCG Live match to a folder on your PC, automatically. No clicks.
@@ -63,8 +65,7 @@
 - **Sealed logs.** Each log carries a signed seal, so edits made after saving are detectable
   (for a future online leaderboard). See [Sealed logs](#sealed-logs-and-leaderboards).
 - **Private.** Nothing is uploaded anywhere unless you sign in to a [tcgkb](https://tcgkb.app)
-  account (see [tcgkb account](#tcgkb-account)), or turn on
-  uploads to Pokematch (see [Pokematch](#pokematch)). Otherwise the only network traffic is the
+  account (see [tcgkb account](#tcgkb-account)). Otherwise the only network traffic is the
   update check against GitHub. Free and open source (MIT).
 
 ## Download and install
@@ -72,8 +73,7 @@
 Requirements: Windows 10 (version 1903 or later) or Windows 11, 64-bit, with Pokémon TCG Live
 installed. Nothing else: the app uses .NET Framework 4.8, which those Windows versions include.
 
-Step-by-step guides with pictures, also for connecting [tcgkb](docs/quick-setup/tcgkb.md) or
-[Pokematch](docs/quick-setup/pokematch.md), are in [docs/quick-setup](docs/quick-setup/README.md).
+Step-by-step guides with pictures, also for connecting [tcgkb](docs/quick-setup/tcgkb.md), are in [docs/quick-setup](docs/quick-setup/README.md).
 
 | Download | For |
 |---|---|
@@ -193,17 +193,16 @@ again from the Start menu while it runs opens it too.
 | Item | What it does |
 |---|---|
 | Status lines | Version (and "portable"), what the app is doing, the last saved log. |
-| Review the disclaimer... | In red, under the status lines, only if the disclaimer was never accepted (you accept it once, when installing). Uploads to tcgkb and Pokematch wait until you accept it. |
+| Review the disclaimer... | In red, under the status lines, only if the disclaimer was never accepted (you accept it once, when installing). Uploads to tcgkb wait until you accept it. |
 | Open logs folder · Open last log | |
 | Update vX available ▸ | Install now, What's new, Skip this version (only when an update is waiting). |
 | tcgkb account ▸ | Optional. Sign in to tcgkb, turn automatic uploads off or on, disconnect. See [tcgkb account](#tcgkb-account). |
-| Pokematch ▸ | Optional. Set your Pokematch API token, upload new battle logs automatically, upload past ones, remove the token. See [Pokematch](#pokematch). |
 | Status and settings... | The same status lines and options as the menu in a window, with your matches and, once signed in to tcgkb, your accounts and why you are or are not on the ladder yet. |
 | Settings ▸ Notify when a log is saved | Turns the "battle log saved" notifications on or off. |
 | Settings ▸ Start with Windows | Starts the tray app when you sign in (recommended: it is what repairs the mod after game updates). |
 | Settings ▸ Change logs folder... | Shows the current logs folder. New logs go there (from the next game start if the game is running). Folders whose path contains `'` or `"`, and network paths (`\\server\...`), are not supported by BepInEx's settings file. Folders inside the game's `BepInEx` folder or the app's own folders are refused, because uninstalling removes those. |
 | Settings ▸ Use the default logs folder | Back to `Documents\PTCGL Battle Logs` (only shown when you changed it). |
-| Settings ▸ Delete local battle logs... | Moves every battle log in the logs folder (and its `.seal` file) to the Recycle Bin, after asking. Matches already on tcgkb or Pokematch stay there. |
+| Settings ▸ Delete local battle logs... | Moves every battle log in the logs folder (and its `.seal` file) to the Recycle Bin, after asking. Matches already on tcgkb stay there. |
 | Settings ▸ Battle log seal ▸ | Footer (default), Sidecar or Off. Takes effect the next time the game starts. |
 | Updates ▸ | Install updates automatically, Update channel ▸, Check for updates now. See [Automatic updates](#automatic-updates). |
 | Help ▸ Diagnostics ▸ | Open the app log, the BepInEx log, the game folder or the app data folder; choose the game folder; copy diagnostic info for a bug report. |
@@ -278,7 +277,7 @@ an ordered, pseudonymous history in which deleted or rewritten results leave gap
 matching the seals of *both* players of a match. The full format, threat model and server-side
 guidance are in [docs/LOG-SEAL.md](docs/LOG-SEAL.md).
 
-**Privacy.** Nothing is uploaded unless you sign in to tcgkb or turn on Pokematch uploads (below): the seal is just text in your files. Players are identified in
+**Privacy.** Nothing is uploaded unless you sign in to tcgkb (below): the seal is just text in your files. Players are identified in
 the seal by an `accountHash` (SHA-256 of `ptcgl-abl:v1:` + the game's account id), a pseudonym that
 lets the two seals of one match name the same accounts without writing the raw ids. It is not
 encryption: anyone who knows an account id can compute its hash. Your logs (sealed or not)
@@ -311,36 +310,9 @@ remove the computer from your tcgkb profile). The connection is kept encrypted f
 user in `%LOCALAPPDATA%\PtcglAutoBattleLog\tcgkb-connection.dat`. The details are in
 [docs/TCGKB-API.md](docs/TCGKB-API.md).
 
-## Pokematch
-
-Optional, and independent of tcgkb. If you keep your match history on Pokematch, the app can
-upload your battle logs there for you:
-
-1. On Pokematch, make an API token (**Profile Settings → Account → API Tokens**, for example named
-   "PTCGL uploader").
-2. Tray menu → **Pokematch ▸ Set API token...**, paste it and save. The app checks it with
-   Pokematch, then asks whether to upload new battle logs automatically.
-3. From then on, each finished match (VICTORY or DEFEAT) is sent about two minutes after it is
-   saved (the plugin may still improve the log right after the match). If Pokematch is down or
-   asleep, it is tried again later. **Upload past battle logs...** sends the older ones once.
-
-What is sent for each match: a Pokematch TCG log with your deck name, the result (one Bo1 game)
-and the date, tagged `ptcgl-auto-battle-log`. The game does not tell you your opponent's
-archetype, so the opponent deck shows as "Unknown": edit it on Pokematch if you like. Your
-opponent's name and the battle log text stay on your computer, and NO-RESULT and EXPORTED logs
-are not sent. A match is never sent twice: if its result is corrected after it was sent, the log
-on Pokematch is updated, and a match you delete on Pokematch is not sent again. What was sent is listed in
-`%LOCALAPPDATA%\PtcglAutoBattleLog\pokematch-uploads.json`.
-
-The token is kept encrypted for your Windows user in
-`%LOCALAPPDATA%\PtcglAutoBattleLog\pokematch-token.dat` and sent only to Pokematch. Changing your
-Pokematch password revokes its tokens: the app tells you, and you set a new one. Turn **Upload new
-battle logs automatically** off, or **Remove API token**, at any time. Details:
-[docs/POKEMATCH-API.md](docs/POKEMATCH-API.md).
-
 ## Uninstall
 
-**Installed app:** *Settings → Apps → Installed apps → PTCGL Auto Battle Log → Uninstall*, or
+**Installed app:** *Settings → Apps → Installed apps → TCGKB Client → Uninstall*, or
 **Help ▸ Uninstall...** in the tray menu. Close the game first (the uninstaller waits for it; a silent
 uninstall, `--uninstall --quiet`, stops with exit code 1 and changes nothing while the game runs).
 This removes:
@@ -375,8 +347,7 @@ Nobody can promise that you won't. Please read the [disclaimer](DISCLAIMER.md); 
   the seats and the winner) to name, index and seal the log; account ids are stored only as hashes. It shows you
   nothing, automates no game action, and does not change cards, decks, matches or results.
 - It sends nothing to The Pokémon Company. Its only network traffic is the update check against
-  this project's GitHub releases and, only if you choose them, requests to tcgkb.app and to
-  Pokematch.
+  this project's GitHub releases and, only if you choose it, requests to tcgkb.app.
 
 **My antivirus complains / what is `winhttp.dll`?**
 BepInEx, the standard mod loader for Unity games, is started by a small `winhttp.dll` (Unity

@@ -18,7 +18,6 @@ pub mod log_file_name;
 pub mod net_json;
 pub mod paths;
 pub mod plugin_status;
-pub mod pokematch;
 pub mod save_notification_queue;
 pub mod seal_summary;
 pub mod self_update;

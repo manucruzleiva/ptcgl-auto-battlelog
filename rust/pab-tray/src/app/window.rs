@@ -188,9 +188,8 @@ impl Tray {
         let mut home: Vec<Item> = p.consent.into_iter().chain(p.choose_game).collect();
         let primary = item_id(&p.open_logs);
         home.extend([p.open_logs, p.open_last]);
-        let [tcgkb, pokematch] = p.accounts;
-        let mut settings = p.settings;
-        settings.extend([Item::Separator, pokematch]);
+        let tcgkb = p.accounts;
+        let settings = p.settings;
         let update = p.update.as_ref().map(|u| match u {
             Item::Sub { text, .. } => text.clone(),
             _ => String::new(),
@@ -206,8 +205,8 @@ impl Tray {
             primary,
             update,
             user: connected.then(|| self.uploads.clients.tcgkb.user_name().unwrap_or_default()),
-            sign_in: id_of(&b, Action::Account(AccountAction::TcgkbSignIn)),
-            auto_upload: id_of(&b, Action::Account(AccountAction::TcgkbAuto)).map(|id| (id, auto)),
+            sign_in: id_of(&b, Action::Account(AccountAction::SignIn)),
+            auto_upload: id_of(&b, Action::Account(AccountAction::Auto)).map(|id| (id, auto)),
             last_upload: self.uploads.status().tcgkb_last.filter(|_| auto),
             me: self.win.me.borrow().clone(),
             matches: self.local_matches(),
@@ -260,7 +259,7 @@ fn item_id(item: &Item) -> u32 {
 fn is_toggle(a: Action) -> bool {
     matches!(
         a,
-        Action::ToggleNotify | Action::ToggleStartWithWindows | Action::ToggleAutoUpdate | Action::Account(AccountAction::TcgkbAuto) | Action::Account(AccountAction::PokematchAuto)
+        Action::ToggleNotify | Action::ToggleStartWithWindows | Action::ToggleAutoUpdate | Action::Account(AccountAction::Auto)
     )
 }
 

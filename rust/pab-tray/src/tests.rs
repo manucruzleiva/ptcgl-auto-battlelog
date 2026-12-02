@@ -185,7 +185,6 @@ fn uploads_send_sealed_matches_to_tcgkb() {
         .store()
         .save(&TcgkbTokens { access_token: Some("a1".into()), access_expires_utc: now + chrono::TimeDelta::hours(1), refresh_token: Some("r1".into()), user_name: Some("Manu".into()), connected_utc: now })
         .unwrap();
-    assert!(!clients.has_pokematch_token());
 
     let (tx, rx) = mpsc::channel();
     let uploads = Uploads::start(s.clone(), Arc::new(clients), move |n| tx.send(n).unwrap());

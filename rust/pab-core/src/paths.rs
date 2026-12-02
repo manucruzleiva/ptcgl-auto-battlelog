@@ -13,7 +13,7 @@ pub const PORTABLE_FALLBACK_FOLDER_NAME: &str = "portable-data";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppPaths {
-    /// Data folder: settings.json, tray.log, updates, the tcgkb and Pokematch token files.
+    /// Data folder: settings.json, tray.log, updates, the tcgkb token file.
     pub root: PathBuf,
     /// %LOCALAPPDATA%\PtcglAutoBattleLog in both modes: plugin-status.json, the plugin's identity.
     pub local_root: PathBuf,

@@ -42,8 +42,8 @@ fn resources(repo: &std::path::Path, require: bool) {
     let mut res = winresource::WindowsResource::new();
     res.set_icon(&icon.to_string_lossy())
         .set_manifest_file(&manifest.to_string_lossy())
-        .set("ProductName", "PTCGL Auto Battle Log")
-        .set("FileDescription", "PTCGL Auto Battle Log")
+        .set("ProductName", "TCGKB Client")
+        .set("FileDescription", "TCGKB Client")
         .set("CompanyName", "manucruzleiva")
         .set("ProductVersion", &version)
         .set("FileVersion", &version)

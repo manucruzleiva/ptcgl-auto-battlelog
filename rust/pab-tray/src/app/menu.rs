@@ -79,8 +79,8 @@ pub(super) struct Parts {
     /// Under the status: last saved, where settings are kept.
     pub lines: Vec<String>,
     pub update: Option<Item>,
-    /// The tcgkb and Pokematch submenus.
-    pub accounts: [Item; 2],
+    /// The tcgkb submenu.
+    pub accounts: Item,
     pub settings: Vec<Item>,
     pub updates: Vec<Item>,
     pub help: Vec<Item>,
@@ -109,7 +109,7 @@ impl Tray {
         ]);
         items.extend(p.update);
         items.push(Item::Separator);
-        items.extend(p.accounts);
+        items.push(p.accounts);
         items.extend([
             Item::Separator,
             Item::Sub { text: "Settings".into(), items: p.settings },
@@ -146,7 +146,7 @@ impl Tray {
             items: vec![b.item("Install now", Action::InstallUpdate), b.item("What's new", Action::WhatsNew), b.item("Skip this version", Action::SkipUpdate)],
         });
 
-        let accounts = self.account_menus(&mut |text, enabled, checked, a| Item::Action {
+        let accounts = self.account_menu(&mut |text, enabled, checked, a| Item::Action {
             id: b.id(Action::Account(a)),
             text: text.into(),
             checked,
@@ -471,7 +471,7 @@ impl Tray {
         }
         let n = logs.len();
         let text = format!(
-            "Move the {n} {} in {} to the Recycle Bin?\n\nMatches already on tcgkb or Pokematch stay there. A log that was not uploaded is only on this PC: once you empty the Recycle Bin it is gone.",
+            "Move the {n} {} in {} to the Recycle Bin?\n\nMatches already on tcgkb stay there. A log that was not uploaded is only on this PC: once you empty the Recycle Bin it is gone.",
             if n == 1 { "battle log" } else { "battle logs" },
             shell::friendly(&folder)
         );

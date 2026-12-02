@@ -1,4 +1,4 @@
-//! Ported from tests/TrayTests/TcgkbTests.cs §36 and PokematchTests.cs §38, over the logs the C#
+//! Ported from tests/TrayTests/TcgkbTests.cs §36, over the logs the C#
 //! plugin sealed in tests/golden/logs (Rust has no sealer, so the cases need no new logs).
 
 use std::fs;
@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use base64::Engine;
-use chrono::{DateTime, TimeDelta, Utc};
-use pab_core::{pokematch, tcgkb};
+use chrono::{TimeDelta, Utc};
+use pab_core::tcgkb;
 use pab_core::tokens::{tcgkb_store, TcgkbTokens, Transform};
 use pab_core::uploads::*;
 use serde_json::Value;
@@ -129,105 +129,4 @@ fn tcgkb_each_match_once() {
     fs::write(uploader.state_path(), "not json").unwrap();
     assert!(uploader.load_state().uploaded.is_empty(), "an unreadable state file: empty, logs offered again");
     assert!(tcgkb_pending(&folder.join("nope"), &Default::default()).is_empty(), "no folder: nothing pending");
-}
-
-type PmHandler = Box<dyn Fn(&pokematch::Request) -> Result<pokematch::Response, String> + Send>;
-
-fn pm_reply(status: u16, body: &str) -> Result<pokematch::Response, String> {
-    Ok(pokematch::Response { status, body: body.into() })
-}
-
-#[test]
-fn pokematch_each_finished_match_once() {
-    let (tmp, folder) = logs();
-    let requests = Arc::new(Mutex::new(Vec::<pokematch::Request>::new()));
-    let next = Arc::new(Mutex::new(0));
-    let ok: PmHandler = {
-        let next = next.clone();
-        Box::new(move |r| if r.method == "POST" { let mut n = next.lock().unwrap(); *n += 1; pm_reply(201, &format!(r#"{{"_id":"pm{n}"}}"#)) } else { pm_reply(200, "{}") })
-    };
-    let handle: Arc<Mutex<PmHandler>> = Arc::new(Mutex::new(ok));
-    let set = |h: PmHandler| *handle.lock().unwrap() = h;
-    let api = {
-        let (requests, handle) = (requests.clone(), handle.clone());
-        pokematch::PokematchApi::new(move |r: &pokematch::Request| {
-            requests.lock().unwrap().push(r.clone());
-            (handle.lock().unwrap())(r)
-        })
-    };
-    let sent = || requests.lock().unwrap().len();
-    let state_file = tmp.path().join(POKEMATCH_STATE_FILE_NAME);
-    let settled: DateTime<Utc> = Utc::now() + TimeDelta::minutes(10);
-    let up = PokematchUploader::new(state_file.clone(), move || settled);
-    let never = || false;
-    let name = |p: &PathBuf| p.file_name().unwrap().to_string_lossy().into_owned();
-
-    let eligible: Vec<String> = up.eligible(&folder, DateTime::<Utc>::MIN_UTC).iter().map(name).collect();
-    assert_eq!(eligible, ["2026-10-20 13.10.00 - VICTORY vs Gary.txt", "2026-10-20 14.10.00 - DEFEAT vs Gary _ Oak.txt", "2026-10-20 15.10.00 - VICTORY vs Gary.txt",
-                          "2026-10-20 18.10.00 - VICTORY vs Gary.txt", "2026-10-20 19.10.00 - DEFEAT vs Gary.txt"], "VICTORY and DEFEAT, oldest first");
-    assert!(PokematchUploader::new(state_file.clone(), Utc::now).eligible(&folder, DateTime::<Utc>::MIN_UTC).is_empty(), "a log written in the last 2 minutes waits");
-    assert!(up.eligible(&folder.join("missing"), DateTime::<Utc>::MIN_UTC).is_empty());
-    assert_eq!(up.count_new(&folder, DateTime::<Utc>::MIN_UTC), 5);
-
-    let c = pokematch_read(&folder.join("2026-10-20 13.10.00 - VICTORY vs Gary.txt")).unwrap();
-    assert_eq!(c.matched.tags.as_deref(), Some(&[pokematch::TAG.to_string(), "ranked".into(), "standard".into()][..]));
-    let json = pab_core::net_json::to_string(&c.matched);
-    assert!(!json.contains("Gary") && !json.contains("Ash"), "neither name is sent");
-    let unsealed = pokematch_read(&folder.join("2026-10-20 19.10.00 - DEFEAT vs Gary.txt")).unwrap();
-    assert_eq!((unsealed.key.as_str(), unsealed.matched.tags.as_deref()), ("file:2026-10-20 19.10.00 - DEFEAT vs Gary.txt", Some(&[pokematch::TAG.to_string()][..])));
-
-    let r = up.sync(&api, "tok", &folder, DateTime::<Utc>::MIN_UTC, &never);
-    assert!(r.uploaded == 5 && r.updated == 0 && r.error.is_none() && !r.more, "{r:?}");
-    assert!(requests.lock().unwrap().iter().all(|x| x.token == "tok" && x.method == "POST"));
-    let state = PokematchUploadState::load(&state_file);
-    let m1 = &state.uploads[state.find("match:m-1").unwrap()];
-    assert_eq!((m1.id.as_deref(), m1.status.as_deref()), (Some("pm1"), Some(UPLOADED)));
-    assert_eq!(up.count_new(&folder, DateTime::<Utc>::MIN_UTC), 0);
-    let calls = sent();
-    up.sync(&api, "tok", &folder, DateTime::<Utc>::MIN_UTC, &never);
-    assert_eq!(sent(), calls, "nothing sent twice");
-
-    // What m-1 would send changed (a corrected result): PUT on the same id; deleted there: never again.
-    let edit = |key: &str, f: &dyn Fn(&mut PokematchUpload)| {
-        let mut s = PokematchUploadState::load(&state_file);
-        let i = s.find(key).unwrap();
-        f(&mut s.uploads[i]);
-        s.save(&state_file).unwrap();
-    };
-    edit("match:m-1", &|u| u.sha256 = Some("0".repeat(64)));
-    let r = up.sync(&api, "tok", &folder, DateTime::<Utc>::MIN_UTC, &never);
-    let put = requests.lock().unwrap().last().unwrap().clone();
-    assert!(r.updated == 1 && r.uploaded == 0 && put.method == "PUT" && put.path == "/api/v1/tcg-matches/pm1");
-    edit("match:m-1", &|u| u.sha256 = Some("0".repeat(64)));
-    set(Box::new(|r| if r.method == "PUT" { pm_reply(404, "{}") } else { pm_reply(201, r#"{"_id":"pmX"}"#) }));
-    up.sync(&api, "tok", &folder, DateTime::<Utc>::MIN_UTC, &never);
-    let s = PokematchUploadState::load(&state_file);
-    assert_eq!(s.uploads[s.find("match:m-1").unwrap()].status.as_deref(), Some(DELETED), "PUT 404: marked deleted");
-    edit("match:m-1", &|u| u.sha256 = Some("0".repeat(64)));
-    let calls = sent();
-    up.sync(&api, "tok", &folder, DateTime::<Utc>::MIN_UTC, &never);
-    assert_eq!(sent(), calls, "deleted on Pokematch: not sent again");
-
-    // A fresh state: 401 stops at once, 503 waits, 422 refuses only that log.
-    let state2 = tmp.path().join("second.json");
-    let up2 = PokematchUploader::new(state2.clone(), move || settled);
-    set(Box::new(|_| pm_reply(401, "{}")));
-    let calls = sent();
-    let r = up2.sync(&api, "tok", &folder, DateTime::<Utc>::MIN_UTC, &never);
-    assert!(r.token_rejected && sent() == calls + 1 && PokematchUploadState::load(&state2).uploads.is_empty(), "401: stops, nothing recorded");
-    set(Box::new(|_| pm_reply(503, "")));
-    let r = up2.sync(&api, "tok", &folder, DateTime::<Utc>::MIN_UTC, &never);
-    assert!(r.waiting == 1 && r.more && PokematchUploadState::load(&state2).uploads.is_empty(), "503: tries again next run");
-    set(Box::new(|r| if r.body.as_deref().unwrap().contains("Dragapult") { pm_reply(422, r#"{"message":"bad log"}"#) } else { pm_reply(201, r#"{"_id":"ok"}"#) }));
-    let r = up2.sync(&api, "tok", &folder, DateTime::<Utc>::MIN_UTC, &never);
-    assert!(r.rejected >= 1 && r.uploaded >= 1 && r.error.as_deref().unwrap_or("").contains("bad log"), "a refused log does not stop the others: {r:?}");
-    let calls = sent();
-    up2.sync(&api, "tok", &folder, DateTime::<Utc>::MIN_UTC, &never);
-    assert_eq!(sent(), calls, "refused: not retried while unchanged");
-
-    let up3 = PokematchUploader::new(tmp.path().join("third.json"), move || settled);
-    assert_eq!(up3.sync(&api, "tok", &folder, DateTime::<Utc>::MIN_UTC, &|| true), PokematchSyncResult::default(), "cancelled: nothing sent");
-
-    fs::write(&state_file, "{ not json").unwrap();
-    assert!(PokematchUploadState::load(&state_file).uploads.is_empty(), "corrupt state: empty");
 }

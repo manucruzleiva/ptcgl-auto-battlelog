@@ -8,8 +8,12 @@ so the seal (docs/LOG-SEAL.md) and the `pluginVersion` tcgkb checks do not chang
 Until the Rust tray ships, the C# tray in `src/Tray` is what releases are built from.
 
 What stays compatible: the exe name, `%LOCALAPPDATA%\PtcglAutoBattleLog` and its `settings.json`,
-the DPAPI-protected tcgkb and Pokematch tokens (same entropy, so nobody signs in again), the
-command-line arguments the 1.6.x updater passes, `update.json`, and the tcgkb and Pokematch APIs.
+the DPAPI-protected tcgkb token (same entropy, so nobody signs in again), the command-line
+arguments the 1.6.x updater passes, `update.json`, and the tcgkb API.
+
+Since the rename to TCGKB Client the Rust tray has no Pokematch upload (the C# tray in `src/Tray`,
+no longer released, still has it); it deletes the old `pokematch-token.dat` and
+`pokematch-uploads.json` on start.
 
 | Phase | What | State |
 |---|---|---|

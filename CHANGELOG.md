@@ -9,6 +9,17 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+### Changed
+
+- **New name: TCGKB Client** (formerly PTCGL Auto Battle Log). The tray, the windows, the Start menu
+  shortcut and Apps & Features show the new name. Nothing else changes: same download, same
+  folders, same settings, and you stay signed in to tcgkb.
+
+### Removed
+
+- **The Pokematch upload.** The Pokematch menu is gone, and the app deletes its saved Pokematch
+  token and upload list. Matches already on Pokematch stay there.
+
 ## [2.0.0] - 2026-11-26
 
 ### Changed
