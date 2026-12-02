@@ -71,6 +71,8 @@ struct Snapshot {
     update: Option<String>,
     /// "Check for updates now", always visible under the version.
     check_updates: Option<u32>,
+    /// Read every frame: an update being downloaded or installed shows a progress bar.
+    update_progress: Option<crate::updates::Progress>,
     /// Signed in to tcgkb (the name may be empty).
     user: Option<String>,
     /// Streamer mode: the player's own names stay off the window.
@@ -221,6 +223,7 @@ impl Tray {
             primary,
             update,
             check_updates: id_of(&b, Action::CheckUpdates),
+            update_progress: self.updates.as_ref().map(|u| u.progress()),
             user: connected.then(|| self.uploads.clients.tcgkb.user_name().unwrap_or_default()),
             streamer: s.read(|x| x.streamer_mode),
             sign_in: id_of(&b, Action::Account(AccountAction::SignIn)),
@@ -443,7 +446,11 @@ impl View {
             }
         }
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
-            if let Some(id) = snap.check_updates {
+            if let Some(p) = snap.update_progress.as_ref().and_then(|p| *crate::lock(p)) {
+                let text = if p >= 1.0 { "Installing, restarting...".to_string() } else { format!("Downloading update... {:.0}%", p * 100.0) };
+                ui.add(egui::ProgressBar::new(p).text(RichText::new(text).size(12.0)).desired_width(ui.available_width()));
+                ui.ctx().request_repaint_after(Duration::from_millis(200));
+            } else if let Some(id) = snap.check_updates {
                 if ui.add(egui::Button::new("Check for updates").min_size(egui::vec2(ui.available_width(), 30.0))).clicked() {
                     self.click(snap, id);
                 }
