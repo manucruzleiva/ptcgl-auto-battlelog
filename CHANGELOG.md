@@ -9,6 +9,11 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+### Added
+
+- Rival page in the client window: the cards your rival has shown in the current match (or the
+  last one), live while you play, also when the in-game panel is off or hidden.
+
 ### Changed
 
 - The status window's Help page is laid out like the rest: Discord and GitHub Sponsors first,
