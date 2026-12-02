@@ -9,6 +9,8 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-02
+
 ### Added
 
 - Rival page in the client window: the cards your rival has shown in the current match (or the
@@ -29,9 +31,6 @@ The section of a version becomes the top of its GitHub release notes, so add one
 
 - A struck-out match is now one someone conceded on the first turn (tcgkb's new rule); the
   tooltip says so. Games without attacks that lasted longer, AFK and timeouts count.
-
-### Changed
-
 - The status window's Help page is laid out like the rest: Discord and GitHub Sponsors first,
   then "Something wrong?" (report a bug, copy diagnostic info, repair) with what each does, then
   files and folders, and the project links; Uninstall is a small link at the bottom.
