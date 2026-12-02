@@ -32,7 +32,6 @@ namespace PtcglAutoBattleLog
 
         private ConfigEntry<string> _folder;
         private ConfigEntry<bool> _manual;
-        private ConfigEntry<SealMode> _sealMode;
         private ConfigEntry<bool> _dumpFields;
         private ConfigEntry<bool> _tracker;
         private ConfigEntry<KeyboardShortcut> _trackerKey;
@@ -50,9 +49,6 @@ namespace PtcglAutoBattleLog
                 "Folder where every battle log is saved, one .txt per match plus index.csv. Empty: Documents\\" + LogsFolder.DefaultFolderName + ".");
             _manual = Config.Bind(PluginConfig.GeneralSection, PluginConfig.SaveManualExportsKey, PluginConfig.SaveManualExportsDefault,
                 "Also save the log when you press Export in game (merged into the same match file).");
-            _sealMode = Config.Bind(PluginConfig.MetadataSection, PluginConfig.SealModeKey, PluginConfig.SealModeDefault,
-                "Signed metadata (a \"seal\") added to every battle log, so a leaderboard can tell whether the log was edited after it was saved. " +
-                "Footer: at the end of the .txt. Sidecar: in a .seal file next to it. Off: no seal.");
             _dumpFields = Config.Bind(PluginConfig.DiagnosticsSection, PluginConfig.DumpMatchFieldsKey, PluginConfig.DumpMatchFieldsDefault,
                 "Research aid: write the fields of the game's match objects to LogOutput.log at the start and end of every match " +
                 "(to find which queue a match came from). Player names and account ids are hidden. Leave off otherwise.");
@@ -76,13 +72,13 @@ namespace PtcglAutoBattleLog
             _host.hideFlags = HideFlags.HideAndDontSave;
             DontDestroyOnLoad(_host);
             var runner = _host.AddComponent<Runner>();
-            var mode = _sealMode;
-            runner.Init(folder, _manual.Value, () => mode.Value, gameVersion, _dumpFields.Value);
+            // Always a footer seal (tcgkb needs it); an old [Metadata] Mode setting is ignored.
+            runner.Init(folder, _manual.Value, () => SealMode.Footer, gameVersion, _dumpFields.Value);
             var tracker = _tracker;
             var trackerKey = _trackerKey;
             runner.InitTracker(() => tracker.Value, () => trackerKey.Value);
 
-            Log.LogInfo(Name + " " + Version + " loaded. Logs go to: " + folder + " (seal: " + _sealMode.Value + ")");
+            Log.LogInfo(Name + " " + Version + " loaded. Logs go to: " + folder);
         }
 
         /// <summary>The folder logs go to this session; a garbled or unusable setting falls back to the default.</summary>

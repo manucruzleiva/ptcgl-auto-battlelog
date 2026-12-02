@@ -40,7 +40,7 @@ impl LadderStatus {
         }
         let left = (min - games).max(1);
         let why = if !has_account && !me.accounts.is_empty() {
-            "Another tcgkb user claims your PTCGL account too, so its matches count for no one until one of you has a verified match.".to_string()
+            "Another tcgkb user claims your PTCGL account too, so its matches count for no one. Ask on Discord to sort it out.".to_string()
         } else if !has_account {
             format!("Play a match with the app running: its upload adds your PTCGL account. You need {min} matches before the ladder ranks you.")
         } else {

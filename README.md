@@ -183,9 +183,8 @@ which may be inside OneDrive). Use **Settings ▸ Change logs folder...** in the
   ```
 
   Everything before that block is the original log. If another tool chokes on it, remove those
-  lines from a *copy*, or switch the tray menu's **Settings ▸ Battle log seal** to **Sidecar** (the seal then
-  goes to a `.seal` file next to the `.txt`) or **Off**. Editing a sealed file breaks its seal;
-  that is the point of it.
+  lines from a *copy*. The seal is always there (tcgkb needs it) and cannot be turned off. Editing
+  a sealed file breaks its seal; that is the point of it.
 
 ## The tray menu
 
@@ -210,10 +209,10 @@ again from the Start menu while it runs opens it too.
 | Settings ▸ Change logs folder... | Shows the current logs folder. New logs go there (from the next game start if the game is running). Folders whose path contains `'` or `"`, and network paths (`\\server\...`), are not supported by BepInEx's settings file. Folders inside the game's `BepInEx` folder or the app's own folders are refused, because uninstalling removes those. |
 | Settings ▸ Use the default logs folder | Back to `Documents\PTCGL Battle Logs` (only shown when you changed it). |
 | Settings ▸ Delete local battle logs... | Moves every battle log in the logs folder (and its `.seal` file) to the Recycle Bin, after asking. Matches already on tcgkb stay there. |
-| Settings ▸ Battle log seal ▸ | Footer (default), Sidecar or Off. Takes effect the next time the game starts. |
 | Updates ▸ | Install updates automatically, Update channel ▸, Check for updates now. See [Automatic updates](#automatic-updates). |
 | Help ▸ Diagnostics ▸ | Open the app log, the BepInEx log, the game folder or the app data folder; choose the game folder; copy diagnostic info for a bug report. |
 | Help ▸ Repair now | Puts back any missing BepInEx or plugin file (with the game closed). |
+| Help ▸ Join the Discord · Report a bug on Discord · Donate (GitHub Sponsors) | Open the tcgkb Discord, or GitHub Sponsors to support tcgkb and this app. |
 | Help ▸ Project page · View disclaimer · Licenses | Licenses shows this app's license and those of BepInEx and the other files it carries. |
 | Help ▸ Uninstall... (portable: Remove mod from game...) | See [Uninstall](#uninstall). |
 | Exit | Closes the tray app. Logs are still saved while it is closed (the plugin runs inside the game), but nothing is repaired or updated. |
@@ -292,7 +291,7 @@ contain your opponents' names, as the Export text does; keep that in mind before
 
 **Your key** is `%LOCALAPPDATA%\PtcglAutoBattleLog\identity\signing-key.xml`. Anyone with a copy can
 sign as you, so do not share it. It is kept when you uninstall, so a reinstall continues the same
-chain. Set **Battle log seal ▸ Off** if you do not want seals.
+chain.
 
 ## tcgkb account
 

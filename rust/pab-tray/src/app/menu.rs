@@ -8,7 +8,7 @@ use crate::win::notify_icon::BalloonIcon;
 use crate::win::popup::{self, Item};
 use crate::win::{registry, shell};
 use crate::{log, GAME_NAME, PRODUCT_NAME, VERSION};
-use pab_core::game_install::{GameInstall, InstallError, DEFAULT_SEAL_MODE, SEAL_MODES};
+use pab_core::game_install::InstallError;
 use pab_core::log_file_name;
 use pab_core::plugin_status::PluginStatus;
 use pab_core::settings::{BETA_CHANNEL, STABLE_CHANNEL};
@@ -17,6 +17,7 @@ use std::rc::Rc;
 
 /// The tcgkb mods' Discord, where bugs are reported (the site links the same server).
 pub(super) const DISCORD_URL: &str = "https://discord.gg/SwcwXcCN4k";
+const SPONSORS_URL: &str = "https://github.com/sponsors/manucruzleiva";
 
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Action {
@@ -33,7 +34,8 @@ pub(super) enum Action {
     ChangeLogsFolder,
     ResetLogsFolder,
     WipeLogs,
-    SealMode(&'static str),
+    Discord,
+    Donate,
     ToggleAutoUpdate,
     Channel(&'static str),
     CheckUpdates,
@@ -172,15 +174,6 @@ impl Tray {
             settings.push(b.item("Use the default logs folder", Action::ResetLogsFolder));
         }
         settings.push(b.enabled("Delete local battle logs...", has_last, Action::WipeLogs));
-        settings.push(Item::Separator);
-        let mode = game.as_ref().and_then(GameInstall::read_seal_mode).unwrap_or(DEFAULT_SEAL_MODE);
-        let seal_text = |m: &str| match m {
-            "Footer" => "Footer (in the log file, default)",
-            "Sidecar" => "Sidecar (separate .seal file)",
-            _ => "Off",
-        };
-        let seal: Vec<Item> = SEAL_MODES.iter().map(|m| b.check(seal_text(m), *m == mode, Action::SealMode(m))).collect();
-        settings.push(if game.is_some() { Item::Sub { text: "Battle log seal".into(), items: seal } } else { Item::label("Battle log seal") });
 
         let beta = s.read(|x| x.beta_updates());
         let updates = vec![
@@ -211,7 +204,9 @@ impl Tray {
             },
             b.enabled("Repair now", game.is_some(), Action::Repair),
             Item::Separator,
+            b.item("Join the Discord", Action::Discord),
             b.item("Report a bug on Discord", Action::ReportBug),
+            b.item("Donate (GitHub Sponsors)", Action::Donate),
             b.item("Project page", Action::ProjectPage),
             b.item("View disclaimer", Action::ViewDisclaimer),
             b.item("Licenses", Action::Licenses),
@@ -249,8 +244,11 @@ impl Tray {
             }
             Action::ToggleNotify => s.update(|x| x.notify_on_save = !x.notify_on_save),
             Action::ToggleStreamer => s.update(|x| x.streamer_mode = !x.streamer_mode),
-            Action::ReportBug => {
+            Action::ReportBug | Action::Discord => {
                 shell::open(DISCORD_URL);
+            }
+            Action::Donate => {
+                shell::open(SPONSORS_URL);
             }
             Action::ToggleStartWithWindows => {
                 let exe = s.paths().installed_exe;
@@ -279,17 +277,6 @@ impl Tray {
                 }
             }
             Action::WipeLogs => self.wipe_logs(),
-            Action::SealMode(mode) => {
-                if let Some(g) = s.game() {
-                    if let Err(e) = g.write_seal_mode(mode) {
-                        return self.failed("Battle log seal", &e.to_string());
-                    }
-                    log::info(&format!("Seal mode: {mode}"));
-                    if self.last.borrow().as_ref().is_some_and(|r| r.game_running) {
-                        self.balloon(&format!("Battle log seal: {mode}"), &format!("Takes effect the next time you start {GAME_NAME}."), BalloonIcon::Info, None);
-                    }
-                }
-            }
             Action::ToggleAutoUpdate => {
                 let mut on = false;
                 s.update(|x| {
@@ -527,7 +514,6 @@ impl Tray {
             lines.push(format!("Missing: {missing}"));
             lines.push(format!("BepInEx added by this app: {}", if s.read(|x| x.bep_in_ex_installed_by_us) { "yes" } else { "no" }));
             lines.push(format!("Other BepInEx mods: {}", if g.has_other_plugins() { "yes" } else { "no" }));
-            lines.push(format!("Seal mode: {}", g.read_seal_mode().map_or(format!("{DEFAULT_SEAL_MODE} (default)"), String::from)));
         }
         lines.push(format!("Logs folder: {}{}", s.logs_folder(game.as_ref()).display(), if s.has_custom_logs_folder(game.as_ref()) { "" } else { " (default)" }));
         lines.push(match &last {
